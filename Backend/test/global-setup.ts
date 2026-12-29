@@ -9,7 +9,7 @@ declare module 'vitest' {
   }
 }
 
-/** Starts one Postgres for the whole run and applies the real migrations. */
+/** Starts one Postgres for the whole run and applies the real migrations and seed. */
 export default async function setup(project: TestProject) {
   // Same image as docker-compose.yml.
   const container = await new PostgreSqlContainer(
@@ -18,11 +18,16 @@ export default async function setup(project: TestProject) {
   const databaseUrl = container.getConnectionUri();
 
   try {
-    await promisify(execFile)(
-      process.execPath,
-      ['node_modules/prisma/build/index.js', 'migrate', 'deploy'],
-      { env: { ...process.env, DATABASE_URL: databaseUrl } },
-    );
+    for (const args of [
+      ['migrate', 'deploy'],
+      ['db', 'execute', '--file', 'prisma/seed.sql'],
+    ]) {
+      await promisify(execFile)(
+        process.execPath,
+        ['node_modules/prisma/build/index.js', ...args],
+        { env: { ...process.env, DATABASE_URL: databaseUrl } },
+      );
+    }
   } catch (error) {
     await container.stop();
     throw error;

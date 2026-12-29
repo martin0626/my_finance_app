@@ -13,6 +13,7 @@ import { HealthController } from './health/health.controller.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { OriginGuard } from './modules/auth/origin.guard.js';
 import { SessionGuard } from './modules/auth/session.guard.js';
+import { CurrenciesModule } from './modules/currencies/currencies.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
 @Module({
@@ -29,6 +30,7 @@ import { UsersModule } from './modules/users/users.module.js';
     PrismaModule,
     UsersModule,
     AuthModule,
+    CurrenciesModule,
   ],
   controllers: [HealthController],
   providers: [

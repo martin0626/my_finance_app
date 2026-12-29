@@ -13,11 +13,12 @@ model User {
   googleSub    String   @unique @map("google_sub")
   email        String
   displayName  String   @map("display_name")
-  /// ISO 4217 code. Becomes a foreign key to currencies in phase 2.
+  /// ISO 4217 code. Reports use it for totals.
   baseCurrency String   @default("EUR") @map("base_currency") @db.Char(3)
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
+  currency Currency  @relation(fields: [baseCurrency], references: [code], onDelete: Restrict)
   sessions Session[]
 
   @@map("users")
@@ -35,4 +36,17 @@ model Session {
 
   @@index([userId])
   @@map("sessions")
+}
+
+/// Reference data. Adding a currency means adding a row to seed.sql.
+model Currency {
+  /// ISO 4217 code.
+  code      String @id @db.Char(3)
+  name      String
+  /// Number of decimals: EUR 2, JPY 0.
+  minorUnit Int    @map("minor_unit") @db.SmallInt
+
+  users User[]
+
+  @@map("currencies")
 }

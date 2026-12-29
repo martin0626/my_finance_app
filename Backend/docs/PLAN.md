@@ -44,7 +44,7 @@ rejected, and CI passes.
 
 ## PHASE 2: DAILY EXPENSES
 
-- [ ] 2.1 Currencies table and seed. Add the foreign key from users.base_currency.
+- [x] 2.1 Currencies table and seed. Add the foreign key from users.base_currency.
     Money helpers with unit tests, including a zero-decimal currency.
 - [ ] 2.2 Accounts: create, list, get, update, archive. Optional opening balance,
     stored as an adjustment transaction. Return the calculated balance. Put the

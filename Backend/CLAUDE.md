@@ -36,7 +36,7 @@ Create these scripts in phase 1 and keep the names stable.
 | `pnpm start:dev` | Run the API in watch mode |
 | `pnpm db:migrate` | `prisma migrate dev`, then `prisma generate` |
 | `pnpm db:generate` | Generate the Prisma client, for example after a fresh clone |
-| `pnpm db:seed` | Seed currencies (added in phase 2) |
+| `pnpm db:seed` | Seed currencies from `prisma/seed.sql`; safe to run again |
 | `pnpm lint` / `pnpm typecheck` | oxlint / `tsc --noEmit` |
 | `pnpm test` | Unit tests |
 | `pnpm test:e2e` | API tests on real Postgres |
@@ -51,7 +51,7 @@ Modular monolith: one Nest app, one database, one folder per feature.
 prisma/
   schema.prisma
   migrations/
-  seed.ts
+  seed.sql
 src/
   main.ts
   app.module.ts

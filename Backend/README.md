@@ -12,7 +12,8 @@ Needs Node 26, pnpm and Docker.
 2. Copy `.env.example` to `.env` and fill in `GOOGLE_CLIENT_ID`,
    `GOOGLE_CLIENT_SECRET` and `ALLOWED_EMAILS`.
 3. `docker compose up -d` starts Postgres on port 5433.
-4. `pnpm db:migrate` creates the tables and the Prisma client.
+4. `pnpm db:migrate` creates the tables and the Prisma client, and
+   `pnpm db:seed` adds the currencies.
 5. `pnpm start:dev` runs the API on http://localhost:3000.
 
 API docs: http://localhost:3000/api/docs (not in production).
