@@ -23,7 +23,7 @@ conflict, stop and ask me.
 - [x] 1.1 Scaffold NestJS 12 (ESM, strict TypeScript, pnpm, Vitest, oxlint) in this
     repo without overwriting CLAUDE.md or docs/. Add the scripts from CLAUDE.md
     and a .gitignore that covers .env and src/generated.
-- [ ] 1.2 Config module with a Zod env schema. The app must refuse to start when a
+- [x] 1.2 Config module with a Zod env schema. The app must refuse to start when a
     value is missing or invalid. Add .env.example.
 - [ ] 1.3 Docker Compose with PostgreSQL. Prisma 7 with the pg adapter,
     PrismaService, and a first migration with users and sessions. Keep
