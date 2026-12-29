@@ -28,7 +28,7 @@ conflict, stop and ask me.
 - [x] 1.3 Docker Compose with PostgreSQL. Prisma 7 with the pg adapter,
     PrismaService, and a first migration with users and sessions. Keep
     base_currency as a plain 3-letter code for now.
-- [ ] 1.4 Shared setup: global validation pipe, response serialization, error filter,
+- [x] 1.4 Shared setup: global validation pipe, response serialization, error filter,
     pino logging with redaction, helmet, rate limiting, CORS for FRONTEND_URL
     with credentials, OpenAPI at /api/docs (not in production), GET /health.
 - [ ] 1.5 E2E test setup with Testcontainers, plus a helper that creates a user and

@@ -15,6 +15,8 @@ export class PrismaService
 {
   constructor(config: ConfigService<Env, true>) {
     super({
+      // Longer formats quote query arguments, which may be amounts or notes.
+      errorFormat: 'minimal',
       adapter: new PrismaPg({
         connectionString: config.get('DATABASE_URL', { infer: true }),
       }),

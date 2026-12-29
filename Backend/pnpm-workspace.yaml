@@ -12,3 +12,5 @@ allowBuilds:
   cpu-features: false
   protobufjs: false
   ssh2: false
+  # Install-time analytics of swagger-ui.
+  '@scarf/scarf': false
