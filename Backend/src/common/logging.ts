@@ -33,6 +33,7 @@ export const createLoggerOptions = (
       'token',
       'tokenHash',
       'amountMinor',
+      'balanceMinor',
       'note',
     ].flatMap((key) => [key, `*.${key}`]),
     censor: '[redacted]',

@@ -10,6 +10,7 @@ import { AppConfigModule } from './config/config.module.js';
 import type { Env } from './config/env.schema.js';
 import { PrismaModule } from './database/prisma.module.js';
 import { HealthController } from './health/health.controller.js';
+import { AccountsModule } from './modules/accounts/accounts.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { OriginGuard } from './modules/auth/origin.guard.js';
 import { SessionGuard } from './modules/auth/session.guard.js';
@@ -31,6 +32,7 @@ import { UsersModule } from './modules/users/users.module.js';
     UsersModule,
     AuthModule,
     CurrenciesModule,
+    AccountsModule,
   ],
   controllers: [HealthController],
   providers: [

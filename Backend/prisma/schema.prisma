@@ -20,6 +20,7 @@ model User {
 
   currency Currency  @relation(fields: [baseCurrency], references: [code], onDelete: Restrict)
   sessions Session[]
+  accounts Account[]
 
   @@map("users")
 }
@@ -46,7 +47,69 @@ model Currency {
   /// Number of decimals: EUR 2, JPY 0.
   minorUnit Int    @map("minor_unit") @db.SmallInt
 
-  users User[]
+  users                User[]
+  accounts             Account[]
+  originalTransactions Transaction[]
 
   @@map("currencies")
+}
+
+enum AccountType {
+  cash
+  bank
+  savings
+  investment
+
+  @@map("account_type")
+}
+
+model Account {
+  id         String      @id @default(uuid(7)) @db.Uuid
+  userId     String      @map("user_id") @db.Uuid
+  name       String
+  type       AccountType
+  /// Fixed after creation: the amounts of the transactions depend on it.
+  currency   String      @db.Char(3)
+  archivedAt DateTime?   @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime    @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime    @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  currencyRow  Currency      @relation(fields: [currency], references: [code], onDelete: Restrict)
+  transactions Transaction[]
+
+  @@index([userId])
+  @@map("accounts")
+}
+
+enum TransactionKind {
+  income
+  expense
+  transfer
+  adjustment
+
+  @@map("transaction_kind")
+}
+
+/// Belongs to the user who owns the account.
+model Transaction {
+  id                  String          @id @default(uuid(7)) @db.Uuid
+  accountId           String          @map("account_id") @db.Uuid
+  kind                TransactionKind
+  /// Signed, in minor units of the account's currency.
+  amountMinor         BigInt          @map("amount_minor")
+  occurredOn          DateTime        @map("occurred_on") @db.Date
+  note                String?
+  /// What a purchase abroad cost in the other currency.
+  originalAmountMinor BigInt?         @map("original_amount_minor")
+  originalCurrency    String?         @map("original_currency") @db.Char(3)
+  createdAt           DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  account             Account   @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  originalCurrencyRow Currency? @relation(fields: [originalCurrency], references: [code], onDelete: Restrict)
+
+  @@index([accountId, occurredOn])
+  @@index([originalCurrency])
+  @@map("transactions")
 }
