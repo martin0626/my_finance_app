@@ -33,7 +33,7 @@ conflict, stop and ask me.
     with credentials, OpenAPI at /api/docs (not in production), GET /health.
 - [x] 1.5 E2E test setup with Testcontainers, plus a helper that creates a user and
     a session.
-- [ ] 1.6 Google sign-in with openid-client: start, callback, me and logout. Include
+- [x] 1.6 Google sign-in with openid-client: start, callback, me and logout. Include
     ALLOWED_EMAILS, the session guard and the Origin check. All routes need a
     session unless marked public.
 - [ ] 1.7 GitHub Actions: lint, typecheck, unit and e2e tests.

@@ -4,11 +4,13 @@ import request from 'supertest';
 import { z } from 'zod';
 import { DomainError } from '../src/common/domain-error.js';
 import { ResponseSchema } from '../src/common/response-schema.decorator.js';
+import { Public } from '../src/modules/auth/public.decorator.js';
 import { createTestApp, type TestApp } from './helpers/app.js';
 
 const bodySchema = z.object({ amountMinor: z.int() });
 
 @Controller('probe')
+@Public()
 class ProbeController {
   @Post()
   create(@Body({ schema: bodySchema }) body: z.infer<typeof bodySchema>) {
@@ -57,6 +59,7 @@ describe('Shared HTTP setup (e2e)', () => {
   it('validates input and reports which field is wrong', async () => {
     const { body } = await http()
       .post('/api/v1/probe')
+      .set('Origin', 'http://localhost:5173')
       .send({ amountMinor: 1.5 })
       .expect(400);
     expect(body).toEqual({
@@ -66,9 +69,20 @@ describe('Shared HTTP setup (e2e)', () => {
     });
   });
 
+  it.each([undefined, 'https://evil.example', 'null'])(
+    'refuses a state-changing request with Origin %s',
+    async (origin) => {
+      const pending = http().post('/api/v1/probe').send({ amountMinor: 1 });
+      if (origin) pending.set('Origin', origin);
+      const { body } = await pending.expect(403);
+      expect(body).toMatchObject({ code: 'origin_not_allowed' });
+    },
+  );
+
   it('answers malformed JSON in the common error shape', async () => {
     const { body } = await http()
       .post('/api/v1/probe')
+      .set('Origin', 'http://localhost:5173')
       .type('json')
       .send('{"a":')
       .expect(400);

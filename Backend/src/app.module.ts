@@ -10,6 +10,10 @@ import { AppConfigModule } from './config/config.module.js';
 import type { Env } from './config/env.schema.js';
 import { PrismaModule } from './database/prisma.module.js';
 import { HealthController } from './health/health.controller.js';
+import { AuthModule } from './modules/auth/auth.module.js';
+import { OriginGuard } from './modules/auth/origin.guard.js';
+import { SessionGuard } from './modules/auth/session.guard.js';
+import { UsersModule } from './modules/users/users.module.js';
 
 @Module({
   imports: [
@@ -23,13 +27,18 @@ import { HealthController } from './health/health.controller.js';
     // Per IP address. Routes can set a stricter limit with @Throttle().
     ThrottlerModule.forRoot([{ ttl: 60_000, limit: 300 }]),
     PrismaModule,
+    UsersModule,
+    AuthModule,
   ],
   controllers: [HealthController],
   providers: [
     { provide: APP_FILTER, useClass: ErrorFilter },
     { provide: APP_PIPE, useFactory: createValidationPipe },
     { provide: APP_INTERCEPTOR, useClass: StandardSchemaSerializerInterceptor },
+    // Guards run in this order: the cheap checks come before the session query.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
+    { provide: APP_GUARD, useClass: OriginGuard },
+    { provide: APP_GUARD, useClass: SessionGuard },
   ],
 })
 export class AppModule {}
