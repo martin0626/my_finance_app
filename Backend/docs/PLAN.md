@@ -31,7 +31,7 @@ conflict, stop and ask me.
 - [x] 1.4 Shared setup: global validation pipe, response serialization, error filter,
     pino logging with redaction, helmet, rate limiting, CORS for FRONTEND_URL
     with credentials, OpenAPI at /api/docs (not in production), GET /health.
-- [ ] 1.5 E2E test setup with Testcontainers, plus a helper that creates a user and
+- [x] 1.5 E2E test setup with Testcontainers, plus a helper that creates a user and
     a session.
 - [ ] 1.6 Google sign-in with openid-client: start, callback, me and logout. Include
     ALLOWED_EMAILS, the session guard and the Origin check. All routes need a
