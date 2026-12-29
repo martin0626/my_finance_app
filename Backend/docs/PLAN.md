@@ -36,7 +36,7 @@ conflict, stop and ask me.
 - [x] 1.6 Google sign-in with openid-client: start, callback, me and logout. Include
     ALLOWED_EMAILS, the session guard and the Origin check. All routes need a
     session unless marked public.
-- [ ] 1.7 GitHub Actions: lint, typecheck, unit and e2e tests.
+- [x] 1.7 GitHub Actions: lint, typecheck, unit and e2e tests.
 
 Done when: I can sign in with my Google account in the browser, /auth/me
 returns my user, logout ends the session, an email that isn't on the list is

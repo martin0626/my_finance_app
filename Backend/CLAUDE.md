@@ -3,7 +3,7 @@
 Personal finance API for daily expenses, savings and, later, investments.
 It starts with two users, each with their own separate data, and may serve more people later. Nothing is shared between users for now.
 
-**Status:** phase 1 in progress. Progress is tracked in `docs/PLAN.md`. Follow the build order below. Update this file when a decision, command or convention changes.
+**Status:** phase 1 is built. Progress is tracked in `docs/PLAN.md`. Follow the build order below. Update this file when a decision, command or convention changes.
 
 ## Stack
 
@@ -35,6 +35,7 @@ Create these scripts in phase 1 and keep the names stable.
 | `docker compose up -d` | Start Postgres |
 | `pnpm start:dev` | Run the API in watch mode |
 | `pnpm db:migrate` | `prisma migrate dev`, then `prisma generate` |
+| `pnpm db:generate` | Generate the Prisma client, for example after a fresh clone |
 | `pnpm db:seed` | Seed currencies (added in phase 2) |
 | `pnpm lint` / `pnpm typecheck` | oxlint / `tsc --noEmit` |
 | `pnpm test` | Unit tests |
@@ -147,6 +148,8 @@ These are the most important rules in the project.
 - Endpoints: `GET /api/v1/auth/google`, `GET /api/v1/auth/google/callback`, `GET /api/v1/auth/me`, `POST /api/v1/auth/logout`.
 - Env: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_EMAILS`, `FRONTEND_URL`.
 - State-changing requests must pass an `Origin` check.
+- Every route needs a session unless it has `@Public()`. Get the user with `@CurrentSession()`.
+- Sessions last 30 days, without renewal. A failed sign-in redirects to `FRONTEND_URL/?authError=sign_in_failed`.
 - Rate limit the auth endpoints.
 - Never log tokens, cookies, amounts or notes.
 - Never commit `.env`. Keep `.env.example` up to date.
@@ -155,11 +158,11 @@ These are the most important rules in the project.
 
 - REST under `/api/v1`, plural nouns, camelCase JSON.
 - Validate input with `@Body({ schema })`, `@Query({ schema })` and `@Param('id', { schema })`. Register `StandardSchemaValidationPipe` globally; without it the schemas are not enforced.
-- Define response schemas too, with `StandardSchemaSerializerInterceptor` and `@SerializeOptions({ schema })`.
+- Define response schemas too, with `@ResponseSchema(schema)`. It sets `@SerializeOptions({ schema })` and documents the response in OpenAPI.
 - Infer types with `z.infer`. Don't write a matching interface by hand.
 - Generate OpenAPI from the same Zod schemas. The frontend client is generated from it.
 - Lists use cursor pagination. Transactions sort by `occurred_on` descending, then `id` descending.
-- All errors have one shape: `{ code, message, details? }`. Services throw domain errors and a global filter maps them to HTTP. Never expose Prisma errors.
+- All errors have one shape: `{ code, message, details? }`. Services throw `DomainError` and a global filter maps them to HTTP. Never expose Prisma errors.
 
 ## Database
 
