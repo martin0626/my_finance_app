@@ -3,7 +3,7 @@
 Personal finance API for daily expenses, savings and, later, investments.
 It starts with two users, each with their own separate data, and may serve more people later. Nothing is shared between users for now.
 
-**Status:** phase 1 is built. Progress is tracked in `docs/PLAN.md`. Follow the build order below. Update this file when a decision, command or convention changes.
+**Status:** phases 1 and 2 are built. Progress is tracked in `docs/PLAN.md`. Follow the build order below. Update this file when a decision, command or convention changes.
 
 ## Stack
 
@@ -97,7 +97,10 @@ Files in a module: `x.module.ts`, `x.controller.ts`, `x.service.ts`, `x.reposito
 - Transaction kinds: `income`, `expense`, `transfer`, `adjustment`.
 - IDs are UUIDv7: `@default(uuid(7)) @db.Uuid`.
 - Prisma models are PascalCase with camelCase fields, mapped to snake_case with `@map` and `@@map`.
-- Accounts and categories that have transactions are archived, never deleted.
+- Accounts and categories are archived, never deleted. Archived ones take no new transactions, but their old ones stay editable.
+- Fixed after creation: an account's currency, and the kind of a category or transaction.
+- Categories nest one level deep, and a subcategory has the kind of its parent. Archiving a category archives its subcategories.
+- `LedgerService` in the `transactions` module gives `accounts` its balances and opening balances, so the two modules don't import each other in a circle.
 
 ## Money rules
 
@@ -110,8 +113,8 @@ These are the most important rules in the project.
 5. A transaction is always in its account's currency. For a purchase abroad, also fill `original_amount_minor` and `original_currency`.
 6. **Savings are transfers, not expenses.** A transfer is exactly two transactions sharing a `transfer_id`, written in one database transaction, and also edited and deleted together.
 7. In a same-currency transfer the two amounts sum to zero. In a cross-currency transfer the user gives both amounts. A bank fee is a separate expense.
-8. Transfers and adjustments have no category and never count as income or spending.
-9. Balances are always calculated as `SUM(amount_minor)`, never stored. An opening balance is an `adjustment` transaction.
+8. Income and expenses always have a category. Transfers and adjustments have no category and never count as income or spending.
+9. Balances are always calculated as `SUM(amount_minor)`, never stored. An opening balance is an `adjustment` transaction. It is created with the account, and corrected or deleted through `/transactions/:id`.
 10. `occurred_on` is a calendar day (`@db.Date`) and `YYYY-MM-DD` in the API. Never convert it through a local timezone.
 
 ## Currencies
