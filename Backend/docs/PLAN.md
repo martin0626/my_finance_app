@@ -49,7 +49,7 @@ rejected, and CI passes.
 - [x] 2.2 Accounts: create, list, get, update, archive. Optional opening balance,
     stored as an adjustment transaction. Return the calculated balance. Put the
     "accounts this user can access" filter in one function.
-- [ ] 2.3 Categories: create, list, update, archive, one level of subcategories.
+- [x] 2.3 Categories: create, list, update, archive, one level of subcategories.
     Create default categories at first sign-in, and add them for users who
     signed in during phase 1.
 - [ ] 2.4 Income and expense transactions: create, get, update, delete, and a list

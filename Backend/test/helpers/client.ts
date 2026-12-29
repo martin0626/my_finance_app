@@ -38,3 +38,11 @@ export async function createAccount(client: Client, fields: object = {}) {
     .expect(201);
   return body;
 }
+
+/** Creates a category and returns it as the API does. */
+export async function createCategory(client: Client, fields: object = {}) {
+  const { body } = await client
+    .post('/categories', { name: 'Groceries', kind: 'expense', ...fields })
+    .expect(201);
+  return body;
+}

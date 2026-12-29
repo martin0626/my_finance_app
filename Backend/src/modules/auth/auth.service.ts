@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { DomainError } from '../../common/domain-error.js';
 import type { Env } from '../../config/env.schema.js';
 import { PrismaService } from '../../database/prisma.service.js';
+import { CategoriesService } from '../categories/categories.service.js';
 import { UsersService } from '../users/users.service.js';
 import type { GoogleClaims } from './auth.schemas.js';
 import {
@@ -18,6 +19,7 @@ export class AuthService {
     private readonly env: ConfigService<Env, true>,
     private readonly prisma: PrismaService,
     private readonly users: UsersService,
+    private readonly categories: CategoriesService,
     private readonly sessions: SessionsRepository,
   ) {}
 
@@ -36,6 +38,7 @@ export class AuthService {
         },
         tx,
       );
+      await this.categories.ensureDefaults(user.id, tx);
       await this.sessions.deleteExpired(user.id, now, tx);
       await this.sessions.create(
         user.id,

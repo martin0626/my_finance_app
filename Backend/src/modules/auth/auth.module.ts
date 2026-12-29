@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { CategoriesModule } from '../categories/categories.module.js';
 import { UsersModule } from '../users/users.module.js';
 import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
@@ -10,7 +11,7 @@ import {
 import { SessionsRepository } from './sessions.repository.js';
 
 @Module({
-  imports: [UsersModule],
+  imports: [UsersModule, CategoriesModule],
   controllers: [AuthController],
   providers: [
     AuthService,

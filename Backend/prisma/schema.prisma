@@ -18,9 +18,10 @@ model User {
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 
-  currency Currency  @relation(fields: [baseCurrency], references: [code], onDelete: Restrict)
-  sessions Session[]
-  accounts Account[]
+  currency   Currency   @relation(fields: [baseCurrency], references: [code], onDelete: Restrict)
+  sessions   Session[]
+  accounts   Account[]
+  categories Category[]
 
   @@map("users")
 }
@@ -82,6 +83,34 @@ model Account {
   @@map("accounts")
 }
 
+enum CategoryKind {
+  income
+  expense
+
+  @@map("category_kind")
+}
+
+model Category {
+  id         String       @id @default(uuid(7)) @db.Uuid
+  userId     String       @map("user_id") @db.Uuid
+  name       String
+  kind       CategoryKind
+  /// Set on a subcategory. A subcategory has no subcategories of its own.
+  parentId   String?      @map("parent_id") @db.Uuid
+  archivedAt DateTime?    @map("archived_at") @db.Timestamptz(3)
+  createdAt  DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  parent       Category?     @relation("subcategories", fields: [parentId], references: [id], onDelete: Restrict)
+  children     Category[]    @relation("subcategories")
+  transactions Transaction[]
+
+  @@index([userId])
+  @@index([parentId])
+  @@map("categories")
+}
+
 enum TransactionKind {
   income
   expense
@@ -95,6 +124,8 @@ enum TransactionKind {
 model Transaction {
   id                  String          @id @default(uuid(7)) @db.Uuid
   accountId           String          @map("account_id") @db.Uuid
+  /// Set on income and expenses only.
+  categoryId          String?         @map("category_id") @db.Uuid
   kind                TransactionKind
   /// Signed, in minor units of the account's currency.
   amountMinor         BigInt          @map("amount_minor")
@@ -107,9 +138,11 @@ model Transaction {
   updatedAt           DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
 
   account             Account   @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  category            Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   originalCurrencyRow Currency? @relation(fields: [originalCurrency], references: [code], onDelete: Restrict)
 
   @@index([accountId, occurredOn])
+  @@index([categoryId])
   @@index([originalCurrency])
   @@map("transactions")
 }

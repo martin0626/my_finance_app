@@ -155,6 +155,30 @@ describe('Auth (e2e)', () => {
       expect(users.map((user) => user.email)).toEqual(['Second@example.com']);
     });
 
+    it('gives default categories once, also to a user who has none yet', async () => {
+      const claims = allowedUser();
+      // A user from before categories existed.
+      const { id: userId } = await prisma.user.create({
+        data: {
+          googleSub: claims.sub,
+          email: claims.email,
+          displayName: claims.name,
+        },
+      });
+      const signIn = async () => {
+        const { location, attempt } = await start();
+        await callback(provider.approve(location, claims), attempt.pair);
+      };
+
+      await signIn();
+      const first = await prisma.category.findMany({ where: { userId } });
+      expect(first.filter(({ kind }) => kind === 'expense')).toHaveLength(10);
+      expect(first.filter(({ kind }) => kind === 'income')).toHaveLength(4);
+
+      await signIn();
+      expect(await prisma.category.count({ where: { userId } })).toBe(14);
+    });
+
     it('refuses an email that is not on the list', async () => {
       const claims = { ...allowedUser(), email: 'stranger@example.com' };
       const { location, attempt } = await start();
