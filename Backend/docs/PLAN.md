@@ -25,7 +25,7 @@ conflict, stop and ask me.
     and a .gitignore that covers .env and src/generated.
 - [x] 1.2 Config module with a Zod env schema. The app must refuse to start when a
     value is missing or invalid. Add .env.example.
-- [ ] 1.3 Docker Compose with PostgreSQL. Prisma 7 with the pg adapter,
+- [x] 1.3 Docker Compose with PostgreSQL. Prisma 7 with the pg adapter,
     PrismaService, and a first migration with users and sessions. Keep
     base_currency as a plain 3-letter code for now.
 - [ ] 1.4 Shared setup: global validation pipe, response serialization, error filter,

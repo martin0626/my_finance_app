@@ -1,7 +1,6 @@
-/** Environment for e2e tests. None of these values are real credentials. */
+/** Environment for e2e tests, except DATABASE_URL. No value is a real credential. */
 export const testEnv = {
   NODE_ENV: 'test',
-  DATABASE_URL: 'postgresql://unused:unused@localhost:1/unused',
   FRONTEND_URL: 'http://localhost:5173',
   GOOGLE_CLIENT_ID: 'test-client-id',
   GOOGLE_CLIENT_SECRET: 'test-client-secret',
