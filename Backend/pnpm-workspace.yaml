@@ -1,0 +1,5 @@
+packages:
+  - '.'
+
+# Exact versions, so an install never changes behaviour on its own.
+saveExact: true
