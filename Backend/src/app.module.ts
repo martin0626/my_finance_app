@@ -16,6 +16,7 @@ import { OriginGuard } from './modules/auth/origin.guard.js';
 import { SessionGuard } from './modules/auth/session.guard.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
 import { CurrenciesModule } from './modules/currencies/currencies.module.js';
+import { TransactionsModule } from './modules/transactions/transactions.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 
 @Module({
@@ -35,6 +36,7 @@ import { UsersModule } from './modules/users/users.module.js';
     CurrenciesModule,
     AccountsModule,
     CategoriesModule,
+    TransactionsModule,
   ],
   controllers: [HealthController],
   providers: [

@@ -52,7 +52,7 @@ rejected, and CI passes.
 - [x] 2.3 Categories: create, list, update, archive, one level of subcategories.
     Create default categories at first sign-in, and add them for users who
     signed in during phase 1.
-- [ ] 2.4 Income and expense transactions: create, get, update, delete, and a list
+- [x] 2.4 Income and expense transactions: create, get, update, delete, and a list
     with cursor pagination and filters for date range, account, category, kind
     and note text. Support refunds and the original currency amount.
 - [ ] 2.5 Database check constraints for the money rules, such as the sign of income
