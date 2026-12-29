@@ -66,12 +66,10 @@ prove another user can't read or change any of it.
 - [ ] 3.1 Transfers: create, update and delete both sides together, for the same
     currency and across currencies. The normal transaction endpoints must not
     edit one side alone.
-- [ ] 3.2 Savings goals linked to a savings account: target, optional date, progress,
-    and the monthly amount needed to reach it.
-- [ ] 3.3 Exchange rates: daily job, plus a backfill that goes back to the oldest
+- [ ] 3.2 Exchange rates: daily job, plus a backfill that goes back to the oldest
     transaction and safely runs twice. If the rate service is down, log it and
     retry later. The API must keep working.
-- [ ] 3.4 Conversion service following the rounding and missing-rate rules.
+- [ ] 3.3 Conversion service following the rounding and missing-rate rules.
 
 Done when: moving money to savings changes both balances but not spending, and
 conversion tests cover weekends, BGN and missing rates.

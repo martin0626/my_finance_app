@@ -66,7 +66,6 @@ src/
     categories/
     transactions/    # income, expenses, transfers
     currencies/      # currencies, exchange rates, conversion
-    savings/         # goals
     reports/         # read-only
     investments/     # phase 6
 test/                # e2e tests and helpers
@@ -78,7 +77,7 @@ Files in a module: `x.module.ts`, `x.controller.ts`, `x.service.ts`, `x.reposito
 - **Service:** business rules. Owns database transactions through `PrismaService.$transaction` and passes `tx` to repositories.
 - **Repository:** the only layer that runs queries. Returns plain domain objects, not Prisma types.
 - A module uses another module's exported service, never its repository or tables. Only `reports` may read across tables, and it never writes.
-- Keep calculations (conversion, balances, goal progress) in pure functions so they can be unit tested.
+- Keep calculations (conversion, balances) in pure functions so they can be unit tested.
 
 ## Data model
 
@@ -92,9 +91,8 @@ Files in a module: `x.module.ts`, `x.controller.ts`, `x.service.ts`, `x.reposito
 | `categories` | user_id, name, kind (`income`, `expense`), parent_id, archived_at |
 | `transfers` | user_id |
 | `transactions` | account_id, category_id, transfer_id, kind, amount_minor, occurred_on, note, original_amount_minor, original_currency |
-| `savings_goals` | account_id, name, target_minor, target_date |
 
-- Transactions and goals have no `user_id`; they belong to the user who owns their account.
+- Transactions have no `user_id`; they belong to the user who owns their account.
 - Account types: `cash`, `bank`, `savings`, `investment`.
 - Transaction kinds: `income`, `expense`, `transfer`, `adjustment`.
 - IDs are UUIDv7: `@default(uuid(7)) @db.Uuid`.
@@ -128,7 +126,7 @@ These are the most important rules in the project.
 
 ## Access and privacy
 
-- All data is personal. A user can only see and change their own accounts, categories, transactions, transfers, goals and reports.
+- All data is personal. A user can only see and change their own accounts, categories, transactions, transfers and reports.
 - Take `userId` from the session, never from the request body or URL.
 - Every repository method that touches user data takes `userId` as its first argument and filters by it.
 - Before writing, check that every referenced id (account, category, both sides of a transfer) belongs to the same user.
@@ -186,7 +184,7 @@ Finish and test one phase before starting the next. Don't build later phases ear
 
 1. Project setup, config, Docker, Prisma, logging, error filter, CI, Google sign-in, sessions
 2. Currencies, accounts, categories, income and expenses
-3. Transfers, savings goals, exchange rates
+3. Transfers and exchange rates
 4. Reports (monthly totals, by category, net worth) and budgets
 5. Recurring transactions and CSV import
 6. Investments (personal, like everything else): `instruments`, `trades` and `prices`, linked to an `investment` account. Quantities and prices use `Decimal`, not minor units.
