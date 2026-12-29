@@ -1,0 +1,20 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Generated Prisma client
+src/generated/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Logs, editors, OS
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store

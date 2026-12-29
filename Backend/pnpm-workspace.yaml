@@ -1,0 +1,16 @@
+packages:
+  - '.'
+
+# Exact versions, so an install never changes behaviour on its own.
+saveExact: true
+
+# Packages allowed to run install scripts.
+allowBuilds:
+  '@prisma/engines': true
+  prisma: true
+  # Optional native add-ons of testcontainers. It works without them.
+  cpu-features: false
+  protobufjs: false
+  ssh2: false
+  # Install-time analytics of swagger-ui.
+  '@scarf/scarf': false

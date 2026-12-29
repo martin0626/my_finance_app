@@ -6,7 +6,7 @@ Stage 1: auth, expenses, savings, reports. Later: investments and more.
 ## Layout
 - `Backend`: NestJS backend
 - `Frontend`: React frontend
-- `packages/shared`: Zod schemas and inferred types, the single source of truth for the API contract
+- API contract: Zod schemas in each `Backend` module are the single source of truth. The frontend client is generated from the OpenAPI document they produce.
 
 ## Domain rules
 - Money is an integer in minor units plus an ISO 4217 currency code. Never use floats.
@@ -17,7 +17,7 @@ Stage 1: auth, expenses, savings, reports. Later: investments and more.
 
 ## Workflow
 - TypeScript strict mode. No `any`.
-- Change the shared schema first, then API, then web.
+- Change the Zod schema first, then the API, then regenerate the frontend client.
 - Before finishing a task, run lint, type check and tests.
 - Ask before adding a dependency or changing the architecture.
 - Never commit secrets or `.env` files.
