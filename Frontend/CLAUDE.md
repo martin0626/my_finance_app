@@ -30,6 +30,7 @@ Create these scripts in phase 1 and keep the names stable.
 | `pnpm api:types` | Regenerate API types from the running backend |
 | `pnpm lint` | oxlint, stylelint and Prettier check |
 | `pnpm lint:modules` | Check module boundaries with dependency-cruiser |
+| `pnpm format` | Format everything with Prettier |
 | `pnpm typecheck` | `tsc -b` |
 | `pnpm test` | Unit and component tests |
 | `pnpm test:e2e` | Playwright tests |
