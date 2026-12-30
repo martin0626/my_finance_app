@@ -1,0 +1,105 @@
+// The only file that may contain colour values.
+@use 'sass:list';
+@use 'sass:map';
+
+$light: (
+  // Backgrounds
+  'bg': #ffffff,
+  'surface': #f8f1eb,
+  'control': #f3eae3,
+  'line': #e8ddd4,
+  'field-border': #8f8479,
+
+  // Text
+  'text': #1d1a17,
+  'text-soft': #5f554d,
+  'text-muted': #665c53,
+  'text-faint': #776c62,
+  'amount-empty': #7d7268,
+
+  // Orange
+  'accent': #d97757,
+  'on-accent': #1d1a17,
+  'accent-text': #ad4726,
+  'accent-tint': #fbe1d6,
+
+  // Coins
+  'coin': #f2c0ab,
+  'on-coin': #1d1a17,
+
+  // Status
+  'over-budget': #8a3517,
+  'toast': #1d1a17,
+  'on-toast': #f5efe8,
+  'toast-action': #d97757,
+
+  // Google button: stays white in both themes
+  'google': #ffffff,
+  'on-google': #1d1a17,
+  'google-border': #8f8479,
+
+  // Behind dialogs
+  'scrim': #1d1a1780,
+);
+$dark: (
+  // Backgrounds
+  'bg': #1d1a17,
+  'surface': #2b2622,
+  'control': #352f2a,
+  'line': #3d3630,
+  'field-border': #7d7268,
+
+  // Text
+  'text': #f5efe8,
+  'text-soft': #cfc4b8,
+  'text-muted': #b3a99e,
+  'text-faint': #a0958a,
+  'amount-empty': #8f8479,
+
+  // Orange
+  'accent': #d97757,
+  'on-accent': #1d1a17,
+  'accent-text': #d97757,
+  'accent-tint': #4a3026,
+
+  // Coins
+  'coin': #7a4534,
+  'on-coin': #f5efe8,
+
+  // Status
+  'over-budget': #f3c26b,
+  'toast': #f5efe8,
+  'on-toast': #1d1a17,
+  'toast-action': #9c4326,
+
+  // Google button: stays white in both themes
+  'google': #ffffff,
+  'on-google': #1d1a17,
+  'google-border': #ffffff,
+
+  // Behind dialogs
+  'scrim': #000000a6,
+);
+
+// Stops the build if a colour is missing in one theme.
+@each $name in list.join(map.keys($light), map.keys($dark)) {
+  @if not map.has-key($light, $name) or not map.has-key($dark, $name) {
+    @error 'Colour "#{$name}" must be in both $light and $dark.';
+  }
+}
+
+// color('text') becomes var(--color-text). Stops the build if the name is wrong.
+@function color($name) {
+  @if not map.has-key($light, $name) {
+    @error 'Unknown colour "#{$name}".';
+  }
+
+  @return var(--color-#{$name});
+}
+
+// Used once per theme, in global.scss.
+@mixin theme($colors) {
+  @each $name, $value in $colors {
+    --color-#{$name}: #{$value};
+  }
+}

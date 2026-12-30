@@ -1,0 +1,45 @@
+// Phone is the default. Below 600px: phone. 600px to 1023px: tablet. From 1024px: computer.
+$tablet: 600px;
+$desktop: 1024px;
+$sidebar-width: 248px;
+$tablet-content-width: 640px;
+$desktop-content-width: 1120px;
+$dialog-width: 560px;
+$touch-target: 44px;
+
+// space(4) is 16px.
+@function space($steps) {
+  @return $steps * 4px;
+}
+
+@mixin from($width) {
+  @media (width >= $width) {
+    @content;
+  }
+}
+
+// Only for devices with a mouse, so a tap on a phone doesn't leave a hover style behind.
+@mixin hover {
+  @media (hover: hover) {
+    &:hover {
+      @content;
+    }
+  }
+}
+
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+@mixin button-reset {
+  min-width: $touch-target;
+  min-height: $touch-target;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}

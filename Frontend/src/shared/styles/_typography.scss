@@ -1,0 +1,66 @@
+@use 'sass:list';
+@use 'sass:map';
+@use 'sass:math';
+
+// name: (font size in px, line height in px, weight)
+$text-styles: (
+  'amount-entry': (
+    60,
+    64,
+    600,
+  ),
+  'amount-large': (
+    54,
+    60,
+    600,
+  ),
+  'amount': (
+    40,
+    46,
+    600,
+  ),
+  'title': (
+    28,
+    34,
+    600,
+  ),
+  'heading': (
+    19,
+    25,
+    600,
+  ),
+  'body': (
+    16,
+    22,
+    400,
+  ),
+  'body-strong': (
+    16,
+    22,
+    600,
+  ),
+  'small': (
+    13,
+    18,
+    400,
+  ),
+  'caption': (
+    12,
+    16,
+    500,
+  ),
+);
+
+// Sizes are in rem, so they follow the phone's text size setting.
+@mixin text($name) {
+  @if not map.has-key($text-styles, $name) {
+    @error 'Unknown text style "#{$name}".';
+  }
+
+  $style: map.get($text-styles, $name);
+  $size: list.nth($style, 1);
+
+  font-size: math.div($size, 16) * 1rem;
+  font-weight: list.nth($style, 3);
+  line-height: math.div(list.nth($style, 2), $size);
+}
