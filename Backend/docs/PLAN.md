@@ -77,7 +77,7 @@ conversion tests cover rounding, BGN and missing rates.
 ## PHASE 4: REPORTS AND BUDGETS
 
 - [x] 4.1 Monthly income, spending and savings in the user's base currency.
-- [ ] 4.2 Spending by category for a date range, with subcategories rolled up.
+- [x] 4.2 Spending by category for a date range, with subcategories rolled up.
 - [ ] 4.3 Net worth now and at each month end.
 - [ ] 4.4 Monthly budget per category with spent and remaining amounts. CLAUDE.md has
     no budgets table yet, so propose one before building.

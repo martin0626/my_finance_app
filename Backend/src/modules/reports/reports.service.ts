@@ -5,12 +5,17 @@ import {
   type MonthRange,
   monthsIn,
 } from '../../common/month.js';
+import { CategoriesService } from '../categories/categories.service.js';
 import { CurrenciesService } from '../currencies/currencies.service.js';
 import type { Transaction } from '../transactions/transactions.schemas.js';
 import { UsersService } from '../users/users.service.js';
-import { type ReportEntry, summarizeMonths } from './report-rules.js';
+import {
+  type ReportEntry,
+  summarizeMonths,
+  summarizeSpending,
+} from './report-rules.js';
 import { ReportsRepository } from './reports.repository.js';
-import type { MonthlyReport } from './reports.schemas.js';
+import type { MonthlyReport, SpendingReport } from './reports.schemas.js';
 
 @Injectable()
 export class ReportsService {
@@ -18,6 +23,7 @@ export class ReportsService {
     private readonly reports: ReportsRepository,
     private readonly users: UsersService,
     private readonly currencies: CurrenciesService,
+    private readonly categories: CategoriesService,
   ) {}
 
   async getMonthly(userId: string, range: MonthRange): Promise<MonthlyReport> {
@@ -28,6 +34,15 @@ export class ReportsService {
       'transfer',
     ]);
     return { currency, items: summarizeMonths(monthsIn(range), entries) };
+  }
+
+  async getSpending(userId: string, days: DayRange): Promise<SpendingReport> {
+    const { baseCurrency: currency } = await this.users.get(userId);
+    const categories = await this.categories.list(userId, {
+      includeArchived: true,
+    });
+    const entries = await this.findEntries(userId, days, currency, ['expense']);
+    return { currency, ...summarizeSpending(categories, entries) };
   }
 
   /** The amounts are converted to `currency`, each one rounded by itself. */

@@ -23,4 +23,32 @@ export const monthlyReportSchema = z
   })
   .meta({ id: 'MonthlyReport' });
 
+const categorySpendingSchema = z.object({
+  categoryId: z.uuid(),
+  name: z.string(),
+  archived: z.boolean(),
+  totalMinor: z.int(),
+});
+
+export const spendingReportSchema = z
+  .object({
+    /** The user's base currency. */
+    currency: currencyCodeSchema,
+    /** Expenses less refunds. The sum of the items. */
+    totalMinor: z.int(),
+    /** Categories with spending in the range, largest first. */
+    items: z.array(
+      categorySpendingSchema.extend({
+        /**
+         * Already part of the total of this category, which can have more: what
+         * was spent on the category itself.
+         */
+        subcategories: z.array(categorySpendingSchema),
+      }),
+    ),
+  })
+  .meta({ id: 'SpendingReport' });
+
+export type SpendingReport = z.infer<typeof spendingReportSchema>;
+
 export type MonthlyReport = z.infer<typeof monthlyReportSchema>;

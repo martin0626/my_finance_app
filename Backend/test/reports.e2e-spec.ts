@@ -133,4 +133,89 @@ describe('Reports (e2e)', () => {
       expect(body.code).toBe('validation_failed');
     });
   });
+
+  describe('spending', () => {
+    const days = { from: '2026-02-01', to: '2026-03-31' };
+
+    it('rolls subcategories up and adds up to the monthly report', async () => {
+      const fruit = await createCategory(client, {
+        name: 'Fruit',
+        parentId: groceries.id,
+      });
+      const travel = await createCategory(client, { name: 'Travel' });
+      // Each is 3.2827... EUR, so rounding only the sum would give 9.85.
+      for (let i = 0; i < 3; i += 1) {
+        await spend({
+          accountId: dollars.id,
+          categoryId: fruit.id,
+          amountMinor: -350,
+        });
+      }
+      await spend({ categoryId: travel.id, amountMinor: -9000 });
+      await client
+        .patch(`/categories/${travel.id}`, { archived: true })
+        .expect(200);
+
+      const spending = await report('spending', days);
+      expect(spending).toEqual({
+        currency: 'EUR',
+        totalMinor: 13_891,
+        items: [
+          {
+            categoryId: travel.id,
+            name: 'Travel',
+            archived: true,
+            totalMinor: 9000,
+            subcategories: [],
+          },
+          {
+            categoryId: groceries.id,
+            name: 'Groceries',
+            archived: false,
+            totalMinor: 4891,
+            subcategories: [
+              {
+                categoryId: fruit.id,
+                name: 'Fruit',
+                archived: false,
+                totalMinor: 984,
+              },
+            ],
+          },
+        ],
+      });
+
+      const { items } = await report('monthly', {
+        from: '2026-02',
+        to: '2026-03',
+      });
+      expect(items[0].spendingMinor + items[1].spendingMinor).toBe(
+        spending.totalMinor,
+      );
+    });
+
+    it('includes the first and the last day', async () => {
+      const on = async (from: string, to: string) =>
+        (await report('spending', { from, to })).totalMinor;
+      expect(await on('2026-02-01', '2026-02-01')).toBe(3000);
+      expect(await on('2026-02-02', '2026-02-28')).toBe(-500);
+      expect(await on('2026-02-02', '2026-02-27')).toBe(0);
+    });
+
+    it("shows nothing of another user's data", async () => {
+      const stranger = await createClient(app);
+      expect(await report('spending', days, stranger)).toEqual({
+        currency: 'EUR',
+        totalMinor: 0,
+        items: [],
+      });
+    });
+
+    it('refuses a range that ends before it starts', async () => {
+      await client
+        .get('/reports/spending')
+        .query({ from: '2026-02-02', to: '2026-02-01' })
+        .expect(400);
+    });
+  });
 });

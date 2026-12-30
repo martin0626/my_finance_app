@@ -1,4 +1,8 @@
-import { type ReportEntry, summarizeMonths } from './report-rules.js';
+import {
+  type ReportEntry,
+  summarizeMonths,
+  summarizeSpending,
+} from './report-rules.js';
 
 const entry = (fields: Partial<ReportEntry>): ReportEntry => ({
   kind: 'expense',
@@ -60,5 +64,67 @@ describe('summarizeMonths', () => {
       ['2026-03', 0],
       ['2026-04', 100],
     ]);
+  });
+});
+
+describe('summarizeSpending', () => {
+  const category = (id: string, parentId: string | null = null) => ({
+    id,
+    parentId,
+    name: id,
+    kind: 'expense' as const,
+    archived: false,
+  });
+  const categories = [
+    category('unused'),
+    category('travel'),
+    category('food'),
+    category('fruit', 'food'),
+    category('bread', 'food'),
+  ];
+  const summarize = (...spent: [string, number][]) =>
+    summarizeSpending(
+      categories,
+      spent.map(([categoryId, amountMinor]) =>
+        entry({ categoryId, amountMinor }),
+      ),
+    );
+
+  it('rolls subcategories up, largest first', () => {
+    const { totalMinor, items } = summarize(
+      ['travel', -150],
+      ['food', -100],
+      ['fruit', -30],
+      ['bread', -50],
+      ['fruit', 10],
+    );
+    expect(totalMinor).toBe(320);
+    expect(items).toMatchObject([
+      {
+        categoryId: 'food',
+        totalMinor: 170,
+        subcategories: [
+          { categoryId: 'bread', totalMinor: 50 },
+          { categoryId: 'fruit', totalMinor: 20 },
+        ],
+      },
+      { categoryId: 'travel', totalMinor: 150, subcategories: [] },
+    ]);
+  });
+
+  it('goes below zero when refunds exceed the expenses', () => {
+    expect(summarize(['fruit', 40])).toMatchObject({
+      totalMinor: -40,
+      items: [{ categoryId: 'food', totalMinor: -40 }],
+    });
+  });
+
+  it('is empty without expenses', () => {
+    expect(
+      summarizeSpending(categories, [
+        entry({ kind: 'transfer' }),
+        entry({ kind: 'income', categoryId: 'food', amountMinor: 1 }),
+      ]),
+    ).toEqual({ totalMinor: 0, items: [] });
   });
 });
