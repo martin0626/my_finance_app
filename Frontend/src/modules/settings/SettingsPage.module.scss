@@ -1,0 +1,33 @@
+@use '@/shared/styles' as *;
+
+.settings {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+
+  @include from($desktop) {
+    gap: space(8);
+    max-width: 560px;
+  }
+}
+
+.profile {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.person {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  @include text('body-strong');
+}
+
+.email {
+  @include text('note');
+
+  color: color('text-muted');
+}

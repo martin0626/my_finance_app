@@ -34,7 +34,7 @@ Read `CLAUDE.md` first. It holds the architecture, module rules and conventions.
   ```
 - [x] **1.8 App shell.** React Router with `shared/routing` and lazy pages from [Appendix D](#appendix-d-routing), signed-in layout route, `TabBar` for phone and tablet (Home, Activity, plus button, Month, Savings), `Sidebar` for computers (Add expense, the four pages, theme button, Settings), a place for the `entry` overlay, error page and not-found page. Tabs that aren't built yet show a simple "Coming soon" page inside their own module.
 - [x] **1.9 `auth` module.** Sign-in page from the design, with `ThemeButton` and `LanguageSwitch` at the top. Two columns on computers. Show a clear message for `/sign-in?error=not_allowed`.
-- [ ] **1.10 `settings` module.** Name and email, theme (System, Light, Dark), language (English, Български), sign out. Opened with the profile button, or from the sidebar on computers.
+- [x] **1.10 `settings` module.** Name and email, theme (System, Light, Dark), language (English, Български), sign out. Opened with the profile button, or from the sidebar on computers.
 - [ ] **1.11 CI.** GitHub Actions running all checks, the build and Playwright.
 
 **Done when:** I can sign in with Google on a phone, tablet and computer and see the right navigation on each, switch theme and language on the sign-in page and in Settings, reload without a flash of the wrong theme, and both choices are still there on another device after signing in.

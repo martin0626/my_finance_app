@@ -143,6 +143,54 @@ describe('navigation', () => {
   });
 });
 
+describe('Settings', () => {
+  it('shows who is signed in, and saves theme and language', async () => {
+    const changes = recordChanges();
+    const { user: person } = await openApp('/settings');
+    await heading('Settings');
+    expect(screen.getByText('Maria Petrova')).toBeVisible();
+    expect(screen.getByText('maria@example.com')).toBeVisible();
+    expect(screen.getByRole('radio', { name: 'Light' })).toBeChecked();
+
+    await person.click(screen.getByRole('radio', { name: 'System' }));
+    expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
+    await person.click(screen.getByRole('radio', { name: 'Български' }));
+    expect(await heading('Настройки')).toBeVisible();
+    await waitFor(() =>
+      expect(changes).toEqual([{ theme: 'system' }, { language: 'bg' }]),
+    );
+  });
+
+  it('signs out and forgets the data', async () => {
+    server.use(
+      http.post(apiUrl('/auth/logout'), () => {
+        failMe(401, 'unauthenticated');
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const { user: person, location, router } = await openApp('/settings');
+    await heading('Settings');
+    await person.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await heading('See where each day goes')).toBeVisible();
+    expect(location()).toBe('/sign-in');
+
+    await act(() => router.navigate('/settings'));
+    await waitFor(() =>
+      expect(location()).toBe('/sign-in?returnTo=%2Fsettings'),
+    );
+    expect(screen.queryByText('Maria Petrova')).not.toBeInTheDocument();
+  });
+
+  it('stays signed in and says so when signing out fails', async () => {
+    server.use(http.post(apiUrl('/auth/logout'), () => HttpResponse.error()));
+    const { user: person, location } = await openApp('/settings');
+    await heading('Settings');
+    await person.click(screen.getByRole('button', { name: 'Sign out' }));
+    expect(await screen.findByText(/^No connection/)).toBeVisible();
+    expect(location()).toBe('/settings');
+  });
+});
+
 describe('theme and language in the profile', () => {
   it('win over the ones on the device, without being sent back', async () => {
     localStorage.setItem('theme', 'light');

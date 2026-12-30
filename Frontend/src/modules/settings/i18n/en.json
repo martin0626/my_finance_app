@@ -1,4 +1,11 @@
 {
   "title": "Settings",
-  "comingSoon": "Coming soon."
+  "theme": {
+    "label": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark"
+  },
+  "language": "Language",
+  "signOut": "Sign out"
 }
