@@ -1,0 +1,17 @@
+@use '@/shared/styles' as *;
+
+.title {
+  @include text('title');
+}
+
+.hero {
+  @include text('hero');
+
+  @include from($tablet) {
+    @include text('hero-medium');
+  }
+
+  @include from($desktop) {
+    @include text('hero-large');
+  }
+}

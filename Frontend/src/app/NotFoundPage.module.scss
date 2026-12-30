@@ -1,0 +1,14 @@
+@use '@/shared/styles' as *;
+
+.link {
+  @include text('body-strong');
+
+  display: flex;
+  align-items: center;
+  min-height: $touch-target;
+  color: color('accent-text');
+
+  @include hover {
+    text-decoration: underline;
+  }
+}

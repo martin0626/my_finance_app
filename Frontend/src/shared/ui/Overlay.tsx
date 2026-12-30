@@ -3,6 +3,7 @@ import { Dialog, Heading, Modal, ModalOverlay } from 'react-aria-components';
 import { useTranslation } from 'react-i18next';
 import { IconButton } from './IconButton';
 import styles from './Overlay.module.scss';
+import { useReturnFocus } from './useReturnFocus';
 
 interface OverlayProps {
   title: string;
@@ -17,6 +18,7 @@ interface OverlayProps {
  */
 export function Overlay({ title, onClose, children }: OverlayProps) {
   const { t } = useTranslation();
+  useReturnFocus();
   return (
     <ModalOverlay
       isOpen

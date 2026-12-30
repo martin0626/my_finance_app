@@ -3,7 +3,7 @@ import {
   useMutation,
   useQueryClient,
 } from '@tanstack/react-query';
-import { api } from '@/shared/api';
+import { api, dataOf } from '@/shared/api';
 import type { UpdateUser } from './types';
 
 const userKeys = {
@@ -14,20 +14,17 @@ export const userQueries = {
   me: () =>
     queryOptions({
       queryKey: userKeys.me,
-      queryFn: async ({ signal }) => {
-        const { data } = await api.GET('/api/v1/auth/me', { signal });
-        return data;
-      },
+      queryFn: ({ signal }) => dataOf(api.GET('/api/v1/auth/me', { signal })),
     }),
 };
 
 export function useUpdateUser() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async (changes: UpdateUser) => {
-      const { data } = await api.PATCH('/api/v1/users/me', { body: changes });
-      return data;
-    },
+    // One after the other, so the last change wins.
+    scope: { id: 'update-user' },
+    mutationFn: (changes: UpdateUser) =>
+      dataOf(api.PATCH('/api/v1/users/me', { body: changes })),
     onSuccess: (user) => queryClient.setQueryData(userKeys.me, user),
   });
 }

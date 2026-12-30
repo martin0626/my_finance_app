@@ -1,47 +1,189 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { http, HttpResponse } from 'msw';
+import { createMemoryRouter } from 'react-router';
+import { apiError, apiUrl, server, user } from '../../test/server';
 
-/** The language is read when the app loads, so load it fresh each time. */
-async function startApp() {
+/** Theme and language are read when the app loads, so load it fresh each time. */
+async function openApp(address: string) {
   vi.resetModules();
-  const { i18n, i18nReady } = await import('./i18n');
+  const { i18nReady } = await import('./i18n');
   const { App } = await import('./App');
+  const { appRoutes } = await import('./router');
+  const { startTheme } = await import('@/shared/theme');
+  startTheme();
   await i18nReady;
-  render(<App />);
-  return i18n;
+  const router = createMemoryRouter(appRoutes, { initialEntries: [address] });
+  render(<App router={router} />);
+  const location = () => {
+    const { pathname, search } = router.state.location;
+    return pathname + search;
+  };
+  return { user: userEvent.setup(), location, router };
 }
 
-const heading = (name: string) => screen.findByRole('heading', { name });
+const heading = (name: string) =>
+  screen.findByRole('heading', { level: 1, name });
 
-describe('language', () => {
-  beforeEach(() => localStorage.clear());
+// There is no CSS in these tests, so the sidebar and the tab bar both show.
+const sidebar = () => {
+  const [first] = screen.getAllByRole('navigation');
+  if (!first) throw new Error('No navigation');
+  return within(first);
+};
 
+const failMe = (status: number, code: string) =>
+  server.use(http.get(apiUrl('/auth/me'), () => apiError(status, code)));
+
+/** Collects what the app saves in the profile. */
+function recordChanges() {
+  const changes: unknown[] = [];
+  let profile = { ...user };
+  server.use(
+    http.patch(apiUrl('/users/me'), async ({ request }) => {
+      const body = (await request.json()) as Partial<typeof user>;
+      changes.push(body);
+      profile = { ...profile, ...body };
+      return HttpResponse.json(profile);
+    }),
+  );
+  return changes;
+}
+
+afterEach(() => sessionStorage.clear());
+
+describe('language before sign-in', () => {
   it('starts in English, whatever the browser prefers', async () => {
     vi.spyOn(navigator, 'language', 'get').mockReturnValue('bg-BG');
-    await startApp();
-    expect(await heading('Finance App')).toBeVisible();
+    await openApp('/sign-in');
+    expect(await heading('See where each day goes')).toBeVisible();
     expect(document.documentElement.lang).toBe('en');
     // Nobody chose it, so nothing is saved.
     expect(localStorage.getItem('language')).toBeNull();
   });
 
-  it('switches at once and remembers the choice', async () => {
-    const i18n = await startApp();
-    await act(() => i18n.changeLanguage('bg'));
-    expect(await heading('Моите финанси')).toBeVisible();
-    expect(document.documentElement.lang).toBe('bg');
-    expect(localStorage.getItem('language')).toBe('bg');
-  });
-
   it('starts in the saved language', async () => {
     localStorage.setItem('language', 'bg');
-    await startApp();
-    expect(await heading('Моите финанси')).toBeVisible();
+    await openApp('/sign-in');
+    expect(await heading('Вижте къде отива всеки ден')).toBeVisible();
     expect(document.documentElement.lang).toBe('bg');
   });
 
   it('starts in English when the saved value is damaged', async () => {
     localStorage.setItem('language', 'nonsense');
-    await startApp();
-    expect(await heading('Finance App')).toBeVisible();
+    await openApp('/sign-in');
+    expect(await heading('See where each day goes')).toBeVisible();
+  });
+});
+
+describe('session', () => {
+  it('asks for sign-in, and keeps the page to return to', async () => {
+    failMe(401, 'unauthenticated');
+    const { location } = await openApp('/month?month=2026-11');
+    expect(await heading('See where each day goes')).toBeVisible();
+    expect(location()).toBe('/sign-in?returnTo=%2Fmonth%3Fmonth%3D2026-11');
+  });
+
+  it('shows a failure in words and can try again', async () => {
+    failMe(400, 'something_new');
+    const { user: person } = await openApp('/');
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Something went wrong. Try again.',
+    );
+    server.resetHandlers();
+    await person.click(screen.getByRole('button', { name: 'Try again' }));
+    expect(await heading('Home')).toBeVisible();
+  });
+});
+
+describe('navigation', () => {
+  it('opens every page, moves the focus to its title and names the tab', async () => {
+    const { user: person, location } = await openApp('/');
+    expect(await heading('Home')).not.toHaveFocus();
+
+    for (const [name, address] of [
+      ['Activity', '/activity'],
+      ['Month', '/month'],
+      ['Savings', '/savings'],
+      ['Home', '/'],
+    ] as const) {
+      await person.click(sidebar().getByRole('link', { name }));
+      const title = await heading(name);
+      await waitFor(() => expect(title).toHaveFocus());
+      expect(location()).toBe(address);
+      expect(document.title).toBe(`${name} · Finance App`);
+      expect(sidebar().getByRole('link', { name })).toHaveAttribute(
+        'aria-current',
+        'page',
+      );
+    }
+  });
+
+  it('shows a way back from an unknown address', async () => {
+    const { user: person } = await openApp('/nowhere');
+    expect(await heading('Page not found')).toBeVisible();
+    await person.click(screen.getByRole('link', { name: 'Go to Home' }));
+    expect(await heading('Home')).toBeVisible();
+  });
+
+  it('opens Add expense over the page, and the back button closes it', async () => {
+    const { user: person, location, router } = await openApp('/activity');
+    await heading('Activity');
+    const [add] = screen.getAllByRole('button', { name: 'Add expense' });
+    if (!add) throw new Error('No button');
+    await person.click(add);
+    expect(
+      await screen.findByRole('dialog', { name: 'Add expense' }),
+    ).toBeVisible();
+    expect(location()).toBe('/activity?entry=new');
+
+    await act(() => router.navigate(-1));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(location()).toBe('/activity');
+  });
+});
+
+describe('theme and language in the profile', () => {
+  it('win over the ones on the device, without being sent back', async () => {
+    localStorage.setItem('theme', 'light');
+    const changes = recordChanges();
+    server.use(
+      http.get(apiUrl('/auth/me'), () =>
+        HttpResponse.json({ ...user, theme: 'dark', language: 'bg' }),
+      ),
+    );
+    await openApp('/');
+    expect(await heading('Начало')).toBeVisible();
+    expect(document.documentElement.dataset.theme).toBe('dark');
+    expect(localStorage.getItem('theme')).toBe('dark');
+    expect(localStorage.getItem('language')).toBe('bg');
+    expect(changes).toEqual([]);
+  });
+
+  it('are saved when the user changes them anywhere', async () => {
+    const changes = recordChanges();
+    const { user: person } = await openApp('/');
+    await heading('Home');
+    await person.click(screen.getByRole('button', { name: 'Dark theme' }));
+    await waitFor(() => expect(changes).toEqual([{ theme: 'dark' }]));
+    await person.click(screen.getByRole('button', { name: 'Light theme' }));
+    await waitFor(() =>
+      expect(changes).toEqual([{ theme: 'dark' }, { theme: 'light' }]),
+    );
+  });
+
+  it('say so when saving fails, and are sent again with the next change', async () => {
+    server.use(
+      http.patch(apiUrl('/users/me'), () => apiError(429, 'rate_limited')),
+    );
+    const { user: person } = await openApp('/');
+    await heading('Home');
+    await person.click(screen.getByRole('button', { name: 'Dark theme' }));
+    expect(await screen.findByText(/^Too many tries/)).toBeVisible();
+    expect(document.documentElement.dataset.theme).toBe('dark');
+
+    const changes = recordChanges();
+    await person.click(screen.getByRole('button', { name: 'Light theme' }));
+    await waitFor(() => expect(changes).toEqual([{ theme: 'light' }]));
   });
 });

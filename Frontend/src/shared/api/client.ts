@@ -25,3 +25,12 @@ const middleware: Middleware = {
 export const api = createClient<paths>({ baseUrl: window.location.origin });
 
 api.use(middleware);
+
+/** The data of a call whose answer always has a body. */
+export async function dataOf<Data>(
+  call: Promise<{ data?: Data }>,
+): Promise<Data> {
+  const { data } = await call;
+  if (data === undefined) throw new ApiError(0, 'unknown');
+  return data;
+}

@@ -18,5 +18,7 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}'],
     setupFiles: ['./vitest.setup.ts'],
     restoreMocks: true,
+    // The first test of a file also loads the code, which is slow on a busy machine.
+    testTimeout: 15_000,
   },
 });

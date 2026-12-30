@@ -1,0 +1,24 @@
+@use '@/shared/styles' as *;
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  width: 100%;
+
+  // Clear of the phone's clock and camera.
+  padding: max(52px, calc(env(safe-area-inset-top) + #{space(2)})) space(5)
+    space(4);
+
+  @include from($tablet) {
+    max-width: calc(#{$tablet-content-width} + #{space(10)});
+    margin: 0 auto;
+    padding-top: space(12);
+  }
+
+  @include from($desktop) {
+    gap: space(8);
+    max-width: calc(#{$desktop-content-width} + #{space(24)});
+    padding: space(10) space(12);
+  }
+}

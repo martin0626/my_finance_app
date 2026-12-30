@@ -1,0 +1,10 @@
+@use '@/shared/styles' as *;
+
+.link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: $touch-target;
+  height: $touch-target;
+  border-radius: 50%;
+}

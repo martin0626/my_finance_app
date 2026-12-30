@@ -6,6 +6,10 @@
     "switchTo": {
       "light": "Switch to light theme",
       "dark": "Switch to dark theme"
+    },
+    "named": {
+      "light": "Light theme",
+      "dark": "Dark theme"
     }
   },
   "language": {
@@ -27,5 +31,25 @@
     "unauthenticated": "Your session has ended. Sign in again.",
     "validation_failed": "Something isn’t filled in correctly. Check it and try again.",
     "unknown": "Something went wrong. Try again."
+  },
+  "pageTitle": "{{page}} · Finance App",
+  "loading": "Loading…",
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "activity": "Activity",
+    "month": "Month",
+    "savings": "Savings",
+    "settings": "Settings",
+    "addExpense": "Add expense"
+  },
+  "errorPage": {
+    "title": "This page didn’t open",
+    "text": "Check your connection and try again. Your data is safe."
+  },
+  "notFoundPage": {
+    "title": "Page not found",
+    "text": "This address doesn’t lead anywhere in the app.",
+    "goHome": "Go to Home"
   }
 }

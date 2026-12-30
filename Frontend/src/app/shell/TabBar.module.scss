@@ -1,0 +1,52 @@
+@use '@/shared/styles' as *;
+
+.bar {
+  padding: 0 space(2) max(#{space(4)}, env(safe-area-inset-bottom));
+  border-top: 1px solid color('line');
+  background: color('bg');
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(max-content, 1fr));
+  align-items: center;
+  max-width: 560px;
+  height: 67px;
+  margin: 0 auto;
+}
+
+.tab {
+  @include text('caption');
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: $touch-target;
+  color: color('text-muted');
+  text-align: center;
+
+  &[aria-current='page'] {
+    color: color('accent-text');
+    font-weight: 600;
+  }
+
+  @include hover {
+    color: color('accent-text');
+  }
+}
+
+.add {
+  @include button-reset;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: color('accent');
+  color: color('on-accent');
+}
