@@ -13,6 +13,7 @@ import {
 import { ApiNoContentResponse } from '@nestjs/swagger';
 import { z } from 'zod';
 import { ResponseSchema } from '../../common/response-schema.decorator.js';
+import { Today } from '../../common/today.js';
 import { CurrentSession } from '../auth/current-session.decorator.js';
 import type { Session } from '../auth/sessions.repository.js';
 import {
@@ -38,8 +39,9 @@ export class TransactionsController {
   create(
     @CurrentSession() { userId }: Session,
     @Body({ schema: createTransactionSchema }) body: CreateTransaction,
+    @Today() today: string,
   ): Promise<Transaction> {
-    return this.transactions.create(userId, body);
+    return this.transactions.create(userId, body, today);
   }
 
   @Get()
@@ -67,8 +69,9 @@ export class TransactionsController {
     @CurrentSession() { userId }: Session,
     @Param('id', { schema: z.uuid() }) id: string,
     @Body({ schema: updateTransactionSchema }) body: UpdateTransaction,
+    @Today() today: string,
   ): Promise<Transaction> {
-    return this.transactions.update(userId, id, body);
+    return this.transactions.update(userId, id, body, today);
   }
 
   @Delete(':id')

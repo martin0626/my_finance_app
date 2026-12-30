@@ -13,6 +13,7 @@ import { ApiFoundResponse, ApiNoContentResponse } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import type { CookieOptions, Request, Response } from 'express';
 import { readCookie } from '../../common/cookies.js';
+import { DomainError } from '../../common/domain-error.js';
 import { describeUnexpectedError } from '../../common/error.filter.js';
 import { ResponseSchema } from '../../common/response-schema.decorator.js';
 import type { Env } from '../../config/env.schema.js';
@@ -75,7 +76,8 @@ export class AuthController {
   @Public()
   @SignInRateLimit()
   @ApiFoundResponse({
-    description: 'To the frontend, with ?authError=sign_in_failed on failure',
+    description:
+      'To the frontend, or to /sign-in?error= not_allowed or sign_in_failed',
   })
   async callback(
     @Req() request: Request,
@@ -123,8 +125,13 @@ export class AuthController {
       msg: 'Sign-in failed',
       error: describeUnexpectedError(error),
     });
-    const url = new URL(this.frontendUrl);
-    url.searchParams.set('authError', 'sign_in_failed');
+    const notAllowed =
+      error instanceof DomainError && error.code === 'sign_in_not_allowed';
+    const url = new URL('/sign-in', this.frontendUrl);
+    url.searchParams.set(
+      'error',
+      notAllowed ? 'not_allowed' : 'sign_in_failed',
+    );
     response.redirect(url.href);
   }
 }

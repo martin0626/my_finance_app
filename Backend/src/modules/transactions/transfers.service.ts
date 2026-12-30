@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DomainError } from '../../common/domain-error.js';
+import { assertNotInFuture } from '../../common/today.js';
 import type { Db } from '../../database/db.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AccountsService } from '../accounts/accounts.service.js';
@@ -22,7 +23,12 @@ export class TransfersService {
     private readonly accounts: AccountsService,
   ) {}
 
-  async create(userId: string, transfer: CreateTransfer): Promise<Transfer> {
+  async create(
+    userId: string,
+    transfer: CreateTransfer,
+    today: string,
+  ): Promise<Transfer> {
+    assertNotInFuture(transfer.occurredOn, today);
     assertDifferentAccounts(transfer);
     const from = await this.accounts.findOpen(userId, transfer.fromAccountId);
     const to = await this.accounts.findOpen(userId, transfer.toAccountId);
@@ -52,6 +58,7 @@ export class TransfersService {
     userId: string,
     id: string,
     changes: UpdateTransfer,
+    today: string,
   ): Promise<Transfer> {
     return this.prisma.$transaction(async (tx) => {
       if (!(await this.transfers.touch(userId, id, tx))) {
@@ -62,6 +69,9 @@ export class TransfersService {
 
       const next = { ...current, ...changes };
       assertDifferentAccounts(next);
+      if (next.occurredOn !== current.occurredOn) {
+        assertNotInFuture(next.occurredOn, today);
+      }
       if (next.fromAccountId !== current.fromAccountId) {
         await this.assertCanMoveTo(
           userId,

@@ -61,7 +61,7 @@ src/
   common/            # money helpers, error filter, pagination
   modules/
     auth/            # Google sign-in, sessions
-    users/           # profile, base currency
+    users/           # profile, base currency, language, theme
     accounts/
     categories/
     transactions/    # income, expenses, transfers
@@ -84,7 +84,7 @@ Files in a module: `x.module.ts`, `x.controller.ts`, `x.service.ts`, `x.reposito
 
 | Table | Main fields |
 |---|---|
-| `users` | google_sub (unique), email, display_name, base_currency (default EUR) |
+| `users` | google_sub (unique), email, display_name, base_currency (default EUR), language (`en`, `bg`), theme (`system`, `light`, `dark`) |
 | `sessions` | user_id, token_hash, expires_at |
 | `currencies` | code, name, minor_unit (EUR 2, JPY 0) |
 | `accounts` | user_id, name, type, currency, archived_at |
@@ -153,7 +153,7 @@ These are the most important rules in the project.
 - Env: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, `ALLOWED_EMAILS`, `FRONTEND_URL`.
 - State-changing requests must pass an `Origin` check.
 - Every route needs a session unless it has `@Public()`. Get the user with `@CurrentSession()`.
-- Sessions last 30 days, without renewal. A failed sign-in redirects to `FRONTEND_URL/?authError=sign_in_failed`.
+- Sessions last 30 days, without renewal. A refused account redirects to `FRONTEND_URL/sign-in?error=not_allowed`, any other failure to `?error=sign_in_failed`.
 - Rate limit the auth endpoints.
 - Never log tokens, cookies, amounts or notes.
 - Never commit `.env`. Keep `.env.example` up to date.
@@ -165,6 +165,7 @@ These are the most important rules in the project.
 - Define response schemas too, with `@ResponseSchema(schema)`. It sets `@SerializeOptions({ schema })` and documents the response in OpenAPI.
 - Infer types with `z.infer`. Don't write a matching interface by hand.
 - Generate OpenAPI from the same Zod schemas. The frontend client is generated from it.
+- `X-Timezone` holds the user's IANA time zone (UTC when missing). Get the user's today with `@Today()`, and never write a date after it (`date_in_future`). The date is checked only when it is set or changed.
 - Lists use cursor pagination. Transactions sort by `occurred_on` descending, then `id` descending.
 - All errors have one shape: `{ code, message, details? }`. Services throw `DomainError` and a global filter maps them to HTTP. Never expose Prisma errors.
 

@@ -7,6 +7,21 @@ datasource db {
   provider = "postgresql"
 }
 
+enum Language {
+  en
+  bg
+
+  @@map("language")
+}
+
+enum Theme {
+  system
+  light
+  dark
+
+  @@map("theme")
+}
+
 model User {
   id           String   @id @default(uuid(7)) @db.Uuid
   /// Google's `sub` claim. The only identifier used to recognise a user.
@@ -15,6 +30,8 @@ model User {
   displayName  String   @map("display_name")
   /// ISO 4217 code. Reports use it for totals.
   baseCurrency String   @default("EUR") @map("base_currency") @db.Char(3)
+  language     Language @default(en)
+  theme        Theme    @default(system)
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
 

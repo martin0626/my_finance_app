@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { DomainError } from '../../common/domain-error.js';
 import { encodeCursor } from '../../common/pagination.js';
+import { assertNotInFuture } from '../../common/today.js';
 import { AccountsService } from '../accounts/accounts.service.js';
 import { CategoriesService } from '../categories/categories.service.js';
 import { CurrenciesService } from '../currencies/currencies.service.js';
@@ -26,7 +27,9 @@ export class TransactionsService {
   async create(
     userId: string,
     transaction: CreateTransaction,
+    today: string,
   ): Promise<Transaction> {
+    assertNotInFuture(transaction.occurredOn, today);
     const { accountId, categoryId, kind, original } = transaction;
     const { currency } = await this.accounts.findOpen(userId, accountId);
     await this.assertUsableCategory(userId, categoryId, kind);
@@ -72,10 +75,14 @@ export class TransactionsService {
     userId: string,
     id: string,
     changes: UpdateTransaction,
+    today: string,
   ): Promise<Transaction> {
     const current = await this.get(userId, id);
     assertNotTransfer(current);
-    const { accountId, categoryId, original } = changes;
+    const { accountId, categoryId, occurredOn, original } = changes;
+    if (occurredOn && occurredOn !== current.occurredOn) {
+      assertNotInFuture(occurredOn, today);
+    }
 
     if (
       current.kind === 'adjustment' &&

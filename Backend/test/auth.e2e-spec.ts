@@ -9,7 +9,8 @@ import { createSignedInUser } from './helpers/session.js';
 import { testEnv } from './test-env.js';
 
 const FRONTEND = testEnv.FRONTEND_URL;
-const FAILURE = `${FRONTEND}/?authError=sign_in_failed`;
+const FAILURE = `${FRONTEND}/sign-in?error=sign_in_failed`;
+const NOT_ALLOWED = `${FRONTEND}/sign-in?error=not_allowed`;
 
 describe('Auth (e2e)', () => {
   let provider: Awaited<ReturnType<typeof startFakeOidcProvider>>;
@@ -47,9 +48,13 @@ describe('Auth (e2e)', () => {
     return cookie ? pending.set('Cookie', cookie) : pending;
   };
 
-  const expectRefused = async (response: request.Response, sub: string) => {
+  const expectRefused = async (
+    response: request.Response,
+    sub: string,
+    location = FAILURE,
+  ) => {
     expect(response.status).toBe(302);
-    expect(response.headers.location).toBe(FAILURE);
+    expect(response.headers.location).toBe(location);
     expect(readCookie(response, 'session')).toBeUndefined();
     expect(await prisma.user.count({ where: { googleSub: sub } })).toBe(0);
   };
@@ -125,6 +130,8 @@ describe('Auth (e2e)', () => {
         email: claims.email,
         displayName: claims.name,
         baseCurrency: 'EUR',
+        language: 'en',
+        theme: 'system',
       });
 
       await http()
@@ -185,6 +192,7 @@ describe('Auth (e2e)', () => {
       await expectRefused(
         await callback(provider.approve(location, claims), attempt.pair),
         claims.sub,
+        NOT_ALLOWED,
       );
     });
 
@@ -194,6 +202,7 @@ describe('Auth (e2e)', () => {
       await expectRefused(
         await callback(provider.approve(location, claims), attempt.pair),
         claims.sub,
+        NOT_ALLOWED,
       );
     });
 

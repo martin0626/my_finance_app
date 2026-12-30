@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { z } from 'zod';
 import { ResponseSchema } from '../../common/response-schema.decorator.js';
+import { Today } from '../../common/today.js';
 import { CurrentSession } from '../auth/current-session.decorator.js';
 import type { Session } from '../auth/sessions.repository.js';
 import {
@@ -35,8 +36,9 @@ export class AccountsController {
   create(
     @CurrentSession() { userId }: Session,
     @Body({ schema: createAccountSchema }) body: CreateAccount,
+    @Today() today: string,
   ): Promise<Account> {
-    return this.accounts.create(userId, body);
+    return this.accounts.create(userId, body, today);
   }
 
   @Get()

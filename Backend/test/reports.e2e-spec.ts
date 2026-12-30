@@ -224,7 +224,7 @@ describe('Reports (e2e)', () => {
 
     it('follows the balances at each month end', async () => {
       // -15.00 USD is -14.0686... EUR.
-      await spend({ amountMinor: -7, occurredOn: '2027-01-01' });
+      await spend({ amountMinor: -7, occurredOn: '2026-05-01' });
       expect(await report('net-worth', range)).toEqual({
         currency: 'EUR',
         currentMinor: 295_886,

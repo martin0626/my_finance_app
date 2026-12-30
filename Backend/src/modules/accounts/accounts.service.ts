@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DomainError } from '../../common/domain-error.js';
+import { assertNotInFuture } from '../../common/today.js';
 import type { Db } from '../../database/db.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { CurrenciesService } from '../currencies/currencies.service.js';
@@ -27,7 +28,9 @@ export class AccountsService {
   async create(
     userId: string,
     { openingBalance, ...account }: CreateAccount,
+    today: string,
   ): Promise<Account> {
+    if (openingBalance) assertNotInFuture(openingBalance.occurredOn, today);
     await this.currencies.assertSupported(account.currency);
 
     return this.prisma.$transaction(async (tx) => {
