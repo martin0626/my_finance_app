@@ -28,7 +28,7 @@ Read `CLAUDE.md` first. It holds the architecture, module rules and conventions.
 - [x] **1.4 Theme.** `public/theme-init.js` loaded in `<head>`, and `shared/theme` with a `useTheme` hook: `system`, `light`, `dark`. It follows the phone live when set to `system`, and also updates `<meta name="theme-color">`.
 - [x] **1.5 Languages.** i18next as in [Appendix B](#appendix-b-languages), typed keys, `<html lang>`, the formatters in `shared/lib/format`, and the test that both languages have the same keys.
 - [x] **1.6 Shared UI.** `Button`, `IconButton`, `ThemeButton`, `LanguageSwitch`, `SegmentedControl`, `Overlay` (full screen on phones, a centred 560 px window from 600 px), `Toast` with an action, `TextField`, `Select`, `Skeleton`, `EmptyState`, `ErrorState`, icons as inline SVG with `currentColor`.
-- [ ] **1.7 API.** `openapi-fetch` client, `ApiError`, 401 handling, `X-Timezone` header, TanStack Query setup, and `api:types`:
+- [x] **1.7 API.** `openapi-fetch` client, `ApiError`, 401 handling, `X-Timezone` header, TanStack Query setup, and `api:types`:
   ```
   pnpm --package=openapi-typescript@7.13.0 --package=typescript@5.9 dlx openapi-typescript http://localhost:3000/api/docs-json -o src/shared/api/schema.d.ts
   ```

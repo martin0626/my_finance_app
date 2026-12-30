@@ -10,7 +10,22 @@
   },
   "language": {
     "label": "Language",
-    "short": { "en": "EN", "bg": "БГ" },
-    "shortAndName": { "en": "EN, English", "bg": "БГ, Български" }
+    "short": {
+      "en": "EN",
+      "bg": "БГ"
+    },
+    "shortAndName": {
+      "en": "EN, English",
+      "bg": "БГ, Български"
+    }
+  },
+  "errors": {
+    "date_in_future": "The date can’t be in the future.",
+    "network": "No connection. Check your internet and try again.",
+    "not_found": "We couldn’t find this. It may have been deleted.",
+    "rate_limited": "Too many tries. Wait a minute and try again.",
+    "unauthenticated": "Your session has ended. Sign in again.",
+    "validation_failed": "Something isn’t filled in correctly. Check it and try again.",
+    "unknown": "Something went wrong. Try again."
   }
 }

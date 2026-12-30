@@ -1,0 +1,26 @@
+@use '@/shared/styles' as *;
+
+.avatar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid color('text');
+  border-radius: 50%;
+  color: color('text');
+}
+
+.small {
+  @include text('note');
+
+  width: 34px;
+  height: 34px;
+  font-weight: 600;
+}
+
+.large {
+  @include text('heading');
+
+  width: 48px;
+  height: 48px;
+}
