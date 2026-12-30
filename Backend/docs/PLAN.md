@@ -63,7 +63,7 @@ prove another user can't read or change any of it.
 
 ## PHASE 3: SAVINGS AND EXCHANGE RATES
 
-- [ ] 3.1 Transfers: create, update and delete both sides together, for the same
+- [x] 3.1 Transfers: create, update and delete both sides together, for the same
     currency and across currencies. The normal transaction endpoints must not
     edit one side alone.
 - [ ] 3.2 Exchange rates: daily job, plus a backfill that goes back to the oldest

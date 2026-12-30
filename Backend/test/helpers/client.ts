@@ -39,6 +39,21 @@ export async function createAccount(client: Client, fields: object = {}) {
   return body;
 }
 
+/** Moves 500 between two accounts and returns the transfer as the API does. */
+export async function createTransfer(
+  client: Client,
+  fields: { fromAccountId: string; toAccountId: string } & object,
+) {
+  const { body } = await client
+    .post('/transfers', {
+      amountMinor: 500,
+      occurredOn: '2026-03-15',
+      ...fields,
+    })
+    .expect(201);
+  return body;
+}
+
 /** Creates a category and returns it as the API does. */
 export async function createCategory(client: Client, fields: object = {}) {
   const { body } = await client

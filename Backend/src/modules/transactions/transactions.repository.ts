@@ -15,6 +15,7 @@ const transactionFields = {
   id: true,
   accountId: true,
   categoryId: true,
+  transferId: true,
   kind: true,
   amountMinor: true,
   occurredOn: true,

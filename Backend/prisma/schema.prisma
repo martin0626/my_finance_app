@@ -22,6 +22,7 @@ model User {
   sessions   Session[]
   accounts   Account[]
   categories Category[]
+  transfers  Transfer[]
 
   @@map("users")
 }
@@ -121,12 +122,29 @@ enum TransactionKind {
   @@map("transaction_kind")
 }
 
+/// Money moved between two accounts: exactly two transactions, one negative and
+/// one positive. Deleting the transfer deletes both.
+model Transfer {
+  id        String   @id @default(uuid(7)) @db.Uuid
+  userId    String   @map("user_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  transactions Transaction[]
+
+  @@index([userId])
+  @@map("transfers")
+}
+
 /// Belongs to the user who owns the account.
 model Transaction {
   id                  String          @id @default(uuid(7)) @db.Uuid
   accountId           String          @map("account_id") @db.Uuid
   /// Set on income and expenses only.
   categoryId          String?         @map("category_id") @db.Uuid
+  /// Set on both sides of a transfer. Indexed in SQL, together with the sign.
+  transferId          String?         @map("transfer_id") @db.Uuid
   kind                TransactionKind
   /// Signed, in minor units of the account's currency.
   amountMinor         BigInt          @map("amount_minor")
@@ -140,6 +158,7 @@ model Transaction {
 
   account             Account   @relation(fields: [accountId], references: [id], onDelete: Restrict)
   category            Category? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  transfer            Transfer? @relation(fields: [transferId], references: [id], onDelete: Cascade)
   originalCurrencyRow Currency? @relation(fields: [originalCurrency], references: [code], onDelete: Restrict)
 
   @@index([accountId, occurredOn])

@@ -13,6 +13,7 @@ describe('Money rules in the database (e2e)', () => {
   let prisma: PrismaService;
   let accountId: string;
   let categoryId: string;
+  let transferId: string;
 
   beforeAll(async () => {
     app = await createTestApp();
@@ -20,6 +21,8 @@ describe('Money rules in the database (e2e)', () => {
     const client = await createClient(app);
     accountId = (await createAccount(client)).id;
     categoryId = (await createCategory(client)).id;
+    const { id: userId } = client.user;
+    transferId = (await prisma.transfer.create({ data: { userId } })).id;
   });
 
   afterAll(() => app.close());
@@ -43,12 +46,18 @@ describe('Money rules in the database (e2e)', () => {
     { amountMinor: 100n },
     { kind: 'income', amountMinor: 100n },
     { kind: 'adjustment', categoryId: null },
-    { kind: 'transfer', categoryId: null },
     { originalAmountMinor: -120n, originalCurrency: 'USD' },
   ];
 
   it('accepts what the rules allow', async () => {
     for (const fields of valid) await insert(fields);
+  });
+
+  it('gives a transfer one side of each sign', async () => {
+    const side = { kind: 'transfer', categoryId: null, transferId } as const;
+    await insert(side);
+    await insert({ ...side, amountMinor: 100n });
+    await expect(insert(side)).rejects.toMatchObject({ code: 'P2002' });
   });
 
   const invalid: [string, Fields][] = [
@@ -62,6 +71,7 @@ describe('Money rules in the database (e2e)', () => {
     ['category', { categoryId: null }],
     ['category', { kind: 'adjustment' }],
     ['category', { kind: 'transfer' }],
+    ['transfer', { kind: 'transfer', categoryId: null }],
     ['original', { originalAmountMinor: -120n }],
     ['original', { originalCurrency: 'USD' }],
     ['original', { originalAmountMinor: 120n, originalCurrency: 'USD' }],
@@ -75,6 +85,12 @@ describe('Money rules in the database (e2e)', () => {
       },
     ],
   ];
+
+  it('refuses a transfer id on another kind', async () => {
+    await expect(insert({ transferId })).rejects.toThrow(
+      'transactions_transfer_check',
+    );
+  });
 
   it('refuses the rest, each by its own constraint', async () => {
     for (const [name, fields] of invalid) {

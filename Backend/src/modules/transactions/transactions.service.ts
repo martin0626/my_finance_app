@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DomainError } from '../../common/domain-error.js';
 import { encodeCursor } from '../../common/pagination.js';
-import type { StoredAccount } from '../accounts/accounts.repository.js';
 import { AccountsService } from '../accounts/accounts.service.js';
 import { CategoriesService } from '../categories/categories.service.js';
 import { CurrenciesService } from '../currencies/currencies.service.js';
@@ -29,7 +28,7 @@ export class TransactionsService {
     transaction: CreateTransaction,
   ): Promise<Transaction> {
     const { accountId, categoryId, kind, original } = transaction;
-    const { currency } = await this.findOpenAccount(userId, accountId);
+    const { currency } = await this.accounts.findOpen(userId, accountId);
     await this.assertUsableCategory(userId, categoryId, kind);
     assertValidAmounts({
       ...transaction,
@@ -75,6 +74,7 @@ export class TransactionsService {
     changes: UpdateTransaction,
   ): Promise<Transaction> {
     const current = await this.get(userId, id);
+    assertNotTransfer(current);
     const { accountId, categoryId, original } = changes;
 
     if (
@@ -88,7 +88,7 @@ export class TransactionsService {
       );
     }
     if (accountId && accountId !== current.accountId) {
-      const { currency } = await this.findOpenAccount(userId, accountId);
+      const { currency } = await this.accounts.findOpen(userId, accountId);
       if (currency !== current.currency) {
         throw new DomainError(
           'invalid',
@@ -109,24 +109,10 @@ export class TransactionsService {
   }
 
   async delete(userId: string, id: string): Promise<void> {
+    assertNotTransfer(await this.get(userId, id));
     if (!(await this.transactions.delete(userId, id))) {
       throw transactionNotFound();
     }
-  }
-
-  private async findOpenAccount(
-    userId: string,
-    id: string,
-  ): Promise<StoredAccount> {
-    const account = await this.accounts.find(userId, id);
-    if (account.archived) {
-      throw new DomainError(
-        'conflict',
-        'account_archived',
-        'The account is archived',
-      );
-    }
-    return account;
   }
 
   private async assertUsableCategory(
@@ -150,6 +136,17 @@ export class TransactionsService {
       );
     }
   }
+}
+
+/** One side of a transfer can't change without the other. */
+function assertNotTransfer({ kind, transferId }: Transaction): void {
+  if (kind !== 'transfer') return;
+  throw new DomainError(
+    'conflict',
+    'transaction_in_transfer',
+    'Change or delete the transfer instead',
+    { transferId },
+  );
 }
 
 const transactionNotFound = () =>

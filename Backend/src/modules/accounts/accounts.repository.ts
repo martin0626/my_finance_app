@@ -56,8 +56,12 @@ export class AccountsRepository {
     return rows.map(toAccount);
   }
 
-  async findById(userId: string, id: string): Promise<StoredAccount | null> {
-    const row = await this.prisma.account.findFirst({
+  async findById(
+    userId: string,
+    id: string,
+    db: Db = this.prisma,
+  ): Promise<StoredAccount | null> {
+    const row = await db.account.findFirst({
       where: { ...accessibleAccounts(userId), id },
       select: accountFields,
     });

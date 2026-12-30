@@ -73,6 +73,7 @@ describe('Transactions (e2e)', () => {
       id: expect.any(String),
       accountId: bank.id,
       categoryId: groceries.id,
+      transferId: null,
       kind: 'expense',
       amountMinor: -1250,
       currency: 'EUR',

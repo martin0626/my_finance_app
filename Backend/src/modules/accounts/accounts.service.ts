@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DomainError } from '../../common/domain-error.js';
+import type { Db } from '../../database/db.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { CurrenciesService } from '../currencies/currencies.service.js';
 import { LedgerService } from '../transactions/ledger.service.js';
@@ -61,9 +62,22 @@ export class AccountsService {
   }
 
   /** The account without its balance, for checks by other modules. */
-  async find(userId: string, id: string): Promise<StoredAccount> {
-    const account = await this.accounts.findById(userId, id);
+  async find(userId: string, id: string, tx?: Db): Promise<StoredAccount> {
+    const account = await this.accounts.findById(userId, id, tx);
     if (!account) throw accountNotFound();
+    return account;
+  }
+
+  /** For a new transaction: an archived account takes none. */
+  async findOpen(userId: string, id: string, tx?: Db): Promise<StoredAccount> {
+    const account = await this.find(userId, id, tx);
+    if (account.archived) {
+      throw new DomainError(
+        'conflict',
+        'account_archived',
+        'The account is archived',
+      );
+    }
     return account;
   }
 

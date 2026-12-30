@@ -11,7 +11,7 @@ export const transactionKindSchema = z.enum([
   'adjustment',
 ]);
 
-const noteSchema = textSchema(500);
+export const noteSchema = textSchema(500);
 
 /** What a purchase abroad cost there. Has the sign of the transaction. */
 const originalAmountSchema = z.strictObject({
@@ -78,6 +78,8 @@ export const transactionSchema = z
     accountId: z.uuid(),
     /** Only income and expenses have a category. */
     categoryId: z.uuid().nullable(),
+    /** Set on both sides of a transfer, which change through `/transfers`. */
+    transferId: z.uuid().nullable(),
     kind: transactionKindSchema,
     amountMinor: z.int(),
     /** The currency of the account. */
