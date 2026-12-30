@@ -3,7 +3,7 @@
 Personal finance API for daily expenses, savings and, later, investments.
 It starts with two users, each with their own separate data, and may serve more people later. Nothing is shared between users for now.
 
-**Status:** phases 1 and 2 are built. Progress is tracked in `docs/PLAN.md`. Follow the build order below. Update this file when a decision, command or convention changes.
+**Status:** phases 1 to 3 are built. Progress is tracked in `docs/PLAN.md`. Follow the build order below. Update this file when a decision, command or convention changes.
 
 ## Stack
 
@@ -65,7 +65,7 @@ src/
     accounts/
     categories/
     transactions/    # income, expenses, transfers
-    currencies/      # currencies, exchange rates, conversion
+    currencies/      # currencies, fixed rates, conversion
     reports/         # read-only
     investments/     # phase 6
 test/                # e2e tests and helpers
@@ -86,7 +86,6 @@ Files in a module: `x.module.ts`, `x.controller.ts`, `x.service.ts`, `x.reposito
 | `users` | google_sub (unique), email, display_name, base_currency (default EUR) |
 | `sessions` | user_id, token_hash, expires_at |
 | `currencies` | code, name, minor_unit (EUR 2, JPY 0) |
-| `exchange_rates` | date, currency, rate per 1 EUR; unique on date + currency |
 | `accounts` | user_id, name, type, currency, archived_at |
 | `categories` | user_id, name, kind (`income`, `expense`), parent_id, archived_at |
 | `transfers` | user_id |
@@ -119,12 +118,12 @@ These are the most important rules in the project.
 
 ## Currencies
 
-- Seed EUR, USD, GBP, CHF and BGN. Adding a currency means adding a seed row, with no code change.
-- Fetch rates daily with `@nestjs/schedule` from the Frankfurter API (`https://api.frankfurter.dev/v2`, no key), using the ECB provider. Store them in `exchange_rates`; never call the API while handling a user request.
-- BGN is for records from before 2026. Always use the fixed rate 1 EUR = 1.95583 BGN and don't fetch it.
-- Store rates as `Decimal`, and calculate with `Prisma.Decimal`.
-- Convert through EUR. If a day has no rate (weekend, holiday), use the latest earlier one. If there is none, return an error instead of guessing.
-- Reports convert each transaction at the rate for its `occurred_on`, round half away from zero to the target currency, then sum. Current balances use the latest rate.
+- Seed EUR, USD, GBP, CHF and BGN. Adding a currency means adding a seed row and its rate in `RATES_PER_EUR`.
+- The app is used in EUR for now, so exchange rates are fixed in code: `RATES_PER_EUR` in `currencies/conversion.ts`, the ECB rates of 2026-12-29. There is no rates table, daily job or rates API. Don't add them without asking.
+- BGN is for records from before 2026. Its official fixed rate is 1 EUR = 1.95583 BGN.
+- Write rates as decimal strings, and calculate with `Prisma.Decimal`.
+- Convert through EUR with `convertAmount`. If a currency has no rate, return an error instead of guessing.
+- Reports convert each transaction at the fixed rate, whatever its date, round half away from zero to the target currency, then sum. Balances use the same rate.
 - Crypto and shares are investment instruments, not currencies.
 
 ## Access and privacy
@@ -187,7 +186,7 @@ Finish and test one phase before starting the next. Don't build later phases ear
 
 1. Project setup, config, Docker, Prisma, logging, error filter, CI, Google sign-in, sessions
 2. Currencies, accounts, categories, income and expenses
-3. Transfers and exchange rates
+3. Transfers and currency conversion at fixed rates
 4. Reports (monthly totals, by category, net worth) and budgets
 5. Recurring transactions and CSV import
 6. Investments (personal, like everything else): `instruments`, `trades` and `prices`, linked to an `investment` account. Quantities and prices use `Decimal`, not minor units.

@@ -1,5 +1,6 @@
 import request from 'supertest';
 import { PrismaService } from '../src/database/prisma.service.js';
+import { convertAmount } from '../src/modules/currencies/conversion.js';
 import { createTestApp, type TestApp } from './helpers/app.js';
 import { createSignedInUser } from './helpers/session.js';
 
@@ -29,6 +30,11 @@ describe('Currencies (e2e)', () => {
       'USD',
     ]);
     expect(body.items[2]).toEqual({ code: 'EUR', name: 'Euro', minorUnit: 2 });
+
+    // Every seeded currency also needs a rate.
+    for (const currency of body.items) {
+      expect(convertAmount(10_000, currency, body.items[2])).toBeGreaterThan(0);
+    }
   });
 
   it('refuses a base currency that does not exist', async () => {

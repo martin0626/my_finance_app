@@ -61,18 +61,18 @@ rejected, and CI passes.
 Done when: I can record a day of expenses, balances are correct, and tests
 prove another user can't read or change any of it.
 
-## PHASE 3: SAVINGS AND EXCHANGE RATES
+## PHASE 3: SAVINGS AND CONVERSION
 
 - [x] 3.1 Transfers: create, update and delete both sides together, for the same
     currency and across currencies. The normal transaction endpoints must not
     edit one side alone.
-- [ ] 3.2 Exchange rates: daily job, plus a backfill that goes back to the oldest
-    transaction and safely runs twice. If the rate service is down, log it and
-    retry later. The API must keep working.
-- [ ] 3.3 Conversion service following the rounding and missing-rate rules.
+- [x] 3.2 Exchange rates: fixed in code, taken once from the ECB rates of
+    2026-12-29. Changed on 2026-12-30: the app is used in EUR for now, so a
+    rates table, daily job and backfill aren't worth it.
+- [x] 3.3 Conversion function following the rounding and missing-rate rules.
 
 Done when: moving money to savings changes both balances but not spending, and
-conversion tests cover weekends, BGN and missing rates.
+conversion tests cover rounding, BGN and missing rates.
 
 ## PHASE 4: REPORTS AND BUDGETS
 
