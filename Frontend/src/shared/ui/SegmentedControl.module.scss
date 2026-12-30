@@ -1,0 +1,57 @@
+@use '@/shared/styles' as *;
+
+.label {
+  @include text('label');
+
+  margin-bottom: 10px;
+  color: color('text-muted');
+}
+
+.options {
+  display: flex;
+  gap: space(1);
+  padding: space(1);
+  border-radius: 14px;
+  background: color('control');
+}
+
+.option {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  cursor: pointer;
+}
+
+// Covers the whole option but stays invisible, so taps, the keyboard and screen
+// readers all use a real radio button.
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.text {
+  @include text('label');
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: $touch-target;
+  padding: space(1);
+  border-radius: 10px;
+  text-align: center;
+}
+
+.input:checked + .text {
+  background: color('accent');
+  color: color('on-accent');
+}
+
+.input:focus-visible + .text {
+  outline: 2px solid color('accent-text');
+  outline-offset: 2px;
+}

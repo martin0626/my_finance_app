@@ -1,0 +1,62 @@
+@use '@/shared/styles' as *;
+
+.button {
+  @include button-reset;
+  @include text('body-strong');
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: space(2);
+
+  &:disabled {
+    cursor: default;
+  }
+}
+
+.primary {
+  min-height: 52px;
+  padding: space(2) space(6);
+  border-radius: 26px;
+  background: color('accent');
+  color: color('on-accent');
+
+  @include hover {
+    filter: brightness(1.05);
+  }
+
+  &:disabled {
+    background: color('line');
+    color: color('text-muted');
+    filter: none;
+  }
+}
+
+.secondary {
+  padding: space(2) space(5);
+  border: 1.5px solid currentcolor;
+  border-radius: 22px;
+  color: color('accent-text');
+
+  @include hover {
+    background: color('accent-tint');
+  }
+
+  &:disabled {
+    background: none;
+    color: color('text-muted');
+  }
+}
+
+.text {
+  color: color('accent-text');
+
+  @include hover {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    color: color('text-muted');
+    text-decoration: none;
+  }
+}

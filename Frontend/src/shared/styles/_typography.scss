@@ -2,7 +2,7 @@
 @use 'sass:map';
 @use 'sass:math';
 
-// name: (font size in px, line height in px, weight)
+// name: (font size in px, line height in px, weight, letter spacing in px)
 $text-styles: (
   'amount-entry': (
     60,
@@ -19,13 +19,42 @@ $text-styles: (
     46,
     600,
   ),
+  'hero': (
+    40,
+    44,
+    600,
+    -1,
+  ),
+  'hero-medium': (
+    48,
+    54,
+    600,
+    -1,
+  ),
+  'hero-large': (
+    52,
+    56,
+    600,
+    -1,
+  ),
   'title': (
     28,
     34,
     600,
+    -0.5,
   ),
   'heading': (
     19,
+    25,
+    600,
+  ),
+  'lead': (
+    17,
+    25,
+    400,
+  ),
+  'lead-strong': (
+    17,
     25,
     600,
   ),
@@ -34,10 +63,25 @@ $text-styles: (
     22,
     400,
   ),
+  'body-medium': (
+    16,
+    22,
+    500,
+  ),
   'body-strong': (
     16,
     22,
     600,
+  ),
+  'label': (
+    15,
+    20,
+    600,
+  ),
+  'note': (
+    14,
+    20,
+    400,
   ),
   'small': (
     13,
@@ -63,4 +107,8 @@ $text-styles: (
   font-size: math.div($size, 16) * 1rem;
   font-weight: list.nth($style, 3);
   line-height: math.div(list.nth($style, 2), $size);
+
+  @if list.length($style) > 3 {
+    letter-spacing: math.div(list.nth($style, 4), $size) * 1em;
+  }
 }

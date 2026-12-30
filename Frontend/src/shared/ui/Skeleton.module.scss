@@ -1,0 +1,21 @@
+@use '@/shared/styles' as *;
+
+.skeleton {
+  border-radius: 10px;
+  background: color('control');
+}
+
+.title {
+  width: 50%;
+  max-width: 220px;
+  height: 34px;
+}
+
+.line {
+  height: 22px;
+}
+
+.block {
+  height: 160px;
+  border-radius: 24px;
+}

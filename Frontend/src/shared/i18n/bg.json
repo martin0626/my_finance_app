@@ -1,1 +1,16 @@
-{ "appName": "Моите финанси" }
+{
+  "appName": "Моите финанси",
+  "close": "Затвори",
+  "retry": "Опитай отново",
+  "theme": {
+    "switchTo": {
+      "light": "Включи светла тема",
+      "dark": "Включи тъмна тема"
+    }
+  },
+  "language": {
+    "label": "Език",
+    "short": { "en": "EN", "bg": "БГ" },
+    "shortAndName": { "en": "EN, English", "bg": "БГ, Български" }
+  }
+}

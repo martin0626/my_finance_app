@@ -1,0 +1,54 @@
+@use '@/shared/styles' as *;
+
+.scrim {
+  position: fixed;
+  z-index: 10;
+  inset: 0;
+  background: color('scrim');
+
+  @include from($tablet) {
+    display: grid;
+    padding: space(6);
+    overflow-y: auto;
+    place-items: center;
+  }
+}
+
+.window {
+  width: 100%;
+  height: 100dvh;
+  overflow-y: auto;
+  background: color('surface');
+
+  @include from($tablet) {
+    max-width: $dialog-width;
+    height: auto;
+    border-radius: 24px;
+    overflow: visible;
+  }
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: space(5);
+  padding: calc(env(safe-area-inset-top) + #{space(3)}) space(5)
+    calc(env(safe-area-inset-bottom) + #{space(5)});
+  outline: none;
+
+  @include from($tablet) {
+    padding: space(5) space(8) space(8);
+  }
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(3);
+  margin-right: -10px;
+}
+
+.title {
+  @include text('heading');
+}

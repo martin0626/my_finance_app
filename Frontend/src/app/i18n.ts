@@ -26,24 +26,24 @@ const backend: BackendModule = {
   },
 };
 
+const readLanguage = () => toLanguage(readStored(STORAGE_KEY));
+
 i18n.on('languageChanged', (language) => {
   document.documentElement.lang = language;
+  // Only a real change is saved, not the language the app starts in.
+  if (language !== readLanguage()) store(STORAGE_KEY, language);
 });
 
 export const i18nReady = i18n
   .use(backend)
   .use(initReactI18next)
   .init({
-    lng: toLanguage(readStored(STORAGE_KEY)),
+    lng: readLanguage(),
     fallbackLng: 'en',
     supportedLngs: languages,
     ns: ['common'],
     defaultNS: 'common',
     interpolation: { escapeValue: false },
-  })
-  .then(() => {
-    // Only from here on: the first language is not a choice of the user.
-    i18n.on('languageChanged', (language) => store(STORAGE_KEY, language));
   });
 
 export { i18n };

@@ -1,0 +1,29 @@
+@use '@/shared/styles' as *;
+@use './field' as *;
+
+.field {
+  @include field;
+}
+
+.label {
+  @include field-label;
+}
+
+.input {
+  @include field-control;
+
+  &::placeholder {
+    color: color('text-muted');
+    opacity: 1;
+  }
+
+  &[aria-invalid='true'] {
+    border-color: color('over-budget');
+  }
+}
+
+.error {
+  @include text('note');
+
+  color: color('over-budget');
+}

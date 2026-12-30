@@ -9,3 +9,12 @@ window.matchMedia ??= (media) =>
     addListener: () => {},
     removeListener: () => {},
   });
+
+// Components show real texts. Loaded here because only main.tsx may import `app`.
+const { i18n, i18nReady } = await import('./src/app/i18n');
+await i18nReady;
+
+afterEach(async () => {
+  localStorage.clear();
+  if (i18n.language !== 'en') await i18n.changeLanguage('en');
+});

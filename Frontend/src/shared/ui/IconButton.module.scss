@@ -1,0 +1,20 @@
+@use '@/shared/styles' as *;
+
+.button {
+  @include button-reset;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+
+  @include hover {
+    background: color('control');
+  }
+
+  &:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+}

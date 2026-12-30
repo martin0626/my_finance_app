@@ -1,1 +1,16 @@
-{ "appName": "Finance App" }
+{
+  "appName": "Finance App",
+  "close": "Close",
+  "retry": "Try again",
+  "theme": {
+    "switchTo": {
+      "light": "Switch to light theme",
+      "dark": "Switch to dark theme"
+    }
+  },
+  "language": {
+    "label": "Language",
+    "short": { "en": "EN", "bg": "БГ" },
+    "shortAndName": { "en": "EN, English", "bg": "БГ, Български" }
+  }
+}
