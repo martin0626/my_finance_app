@@ -218,4 +218,43 @@ describe('Reports (e2e)', () => {
         .expect(400);
     });
   });
+
+  describe('net worth', () => {
+    const range = { from: '2025-12', to: '2026-04' };
+
+    it('follows the balances at each month end', async () => {
+      // -15.00 USD is -14.0686... EUR.
+      await spend({ amountMinor: -7, occurredOn: '2027-01-01' });
+      expect(await report('net-worth', range)).toEqual({
+        currency: 'EUR',
+        currentMinor: 295_886,
+        items: [
+          { month: '2025-12', netWorthMinor: 0 },
+          { month: '2026-01', netWorthMinor: 100_000 },
+          { month: '2026-02', netWorthMinor: 297_500 },
+          { month: '2026-03', netWorthMinor: 296_093 },
+          { month: '2026-04', netWorthMinor: 295_893 },
+        ],
+      });
+    });
+
+    it('still counts archived accounts', async () => {
+      const before = await report('net-worth', range);
+      await client
+        .patch(`/accounts/${bank.id}`, { archived: true })
+        .expect(200);
+      expect(await report('net-worth', range)).toEqual(before);
+    });
+
+    it("shows nothing of another user's data", async () => {
+      const stranger = await createClient(app);
+      const { currentMinor, items } = await report(
+        'net-worth',
+        { from: '2026-04', to: '2026-04' },
+        stranger,
+      );
+      expect(currentMinor).toBe(0);
+      expect(items).toEqual([{ month: '2026-04', netWorthMinor: 0 }]);
+    });
+  });
 });

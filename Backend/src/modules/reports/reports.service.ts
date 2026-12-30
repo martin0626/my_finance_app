@@ -12,10 +12,15 @@ import { UsersService } from '../users/users.service.js';
 import {
   type ReportEntry,
   summarizeMonths,
+  summarizeNetWorth,
   summarizeSpending,
 } from './report-rules.js';
 import { ReportsRepository } from './reports.repository.js';
-import type { MonthlyReport, SpendingReport } from './reports.schemas.js';
+import type {
+  MonthlyReport,
+  NetWorthReport,
+  SpendingReport,
+} from './reports.schemas.js';
 
 @Injectable()
 export class ReportsService {
@@ -43,6 +48,19 @@ export class ReportsService {
     });
     const entries = await this.findEntries(userId, days, currency, ['expense']);
     return { currency, ...summarizeSpending(categories, entries) };
+  }
+
+  async getNetWorth(
+    userId: string,
+    range: MonthRange,
+  ): Promise<NetWorthReport> {
+    const { baseCurrency: currency } = await this.users.get(userId);
+    const convert = await this.currencies.getConverter(currency);
+    const changes = await this.reports.sumByMonth(userId);
+    return {
+      currency,
+      ...summarizeNetWorth(monthsIn(range), changes, convert),
+    };
   }
 
   /** The amounts are converted to `currency`, each one rounded by itself. */

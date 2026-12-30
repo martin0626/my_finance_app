@@ -1,6 +1,7 @@
 import {
   type ReportEntry,
   summarizeMonths,
+  summarizeNetWorth,
   summarizeSpending,
 } from './report-rules.js';
 
@@ -126,5 +127,46 @@ describe('summarizeSpending', () => {
         entry({ kind: 'income', categoryId: 'food', amountMinor: 1 }),
       ]),
     ).toEqual({ totalMinor: 0, items: [] });
+  });
+});
+
+describe('summarizeNetWorth', () => {
+  const change = (accountId: string, month: string, amountMinor: number) => ({
+    accountId,
+    currency: accountId === 'dollars' ? 'USD' : 'EUR',
+    month,
+    amountMinor,
+  });
+  // Two dollars to the euro.
+  const convert = (amount: number, currency: string) =>
+    currency === 'USD' ? Math.round(amount / 2) : amount;
+
+  it('carries balances forward, from before the range and past it', () => {
+    expect(
+      summarizeNetWorth(
+        ['2026-01', '2026-02', '2026-03'],
+        [
+          change('bank', '2025-06', 1000),
+          change('bank', '2026-02', -300),
+          change('dollars', '2026-03', 200),
+          change('bank', '2026-09', 5),
+        ],
+        convert,
+      ),
+    ).toEqual({
+      currentMinor: 805,
+      items: [
+        { month: '2026-01', netWorthMinor: 1000 },
+        { month: '2026-02', netWorthMinor: 700 },
+        { month: '2026-03', netWorthMinor: 800 },
+      ],
+    });
+  });
+
+  it('converts the balance of an account, not its changes', () => {
+    const changes = ['2026-01', '2026-02', '2026-03'].map((month) =>
+      change('dollars', month, 1),
+    );
+    expect(summarizeNetWorth([], changes, convert).currentMinor).toBe(2);
   });
 });

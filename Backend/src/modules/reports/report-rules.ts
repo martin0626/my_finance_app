@@ -2,7 +2,11 @@ import { monthOf } from '../../common/month.js';
 import type { Account } from '../accounts/accounts.schemas.js';
 import type { Category } from '../categories/categories.schemas.js';
 import type { Transaction } from '../transactions/transactions.schemas.js';
-import type { MonthlyReport, SpendingReport } from './reports.schemas.js';
+import type {
+  MonthlyReport,
+  NetWorthReport,
+  SpendingReport,
+} from './reports.schemas.js';
 
 /** A transaction with its amount already in the currency of the report. */
 export type ReportEntry = Pick<
@@ -77,5 +81,39 @@ export function summarizeSpending(
   return {
     totalMinor: items.reduce((sum, { totalMinor }) => sum + totalMinor, 0),
     items,
+  };
+}
+
+/** What the transactions of one account add up to in one month. */
+export interface MonthlyChange {
+  accountId: string;
+  currency: string;
+  month: string;
+  amountMinor: number;
+}
+
+/** Converts the balance of each account, and then adds them up. */
+export function summarizeNetWorth(
+  months: string[],
+  changes: MonthlyChange[],
+  convert: (amountMinor: number, currency: string) => number,
+): Pick<NetWorthReport, 'currentMinor' | 'items'> {
+  const total = (included: MonthlyChange[]): number => {
+    const balances = new Map<string, { currency: string; amount: number }>();
+    for (const { accountId, currency, amountMinor } of included) {
+      const amount = balances.get(accountId)?.amount ?? 0;
+      balances.set(accountId, { currency, amount: amount + amountMinor });
+    }
+    return [...balances.values()].reduce(
+      (sum, { amount, currency }) => sum + convert(amount, currency),
+      0,
+    );
+  };
+  return {
+    currentMinor: total(changes),
+    items: months.map((month) => ({
+      month,
+      netWorthMinor: total(changes.filter((change) => change.month <= month)),
+    })),
   };
 }

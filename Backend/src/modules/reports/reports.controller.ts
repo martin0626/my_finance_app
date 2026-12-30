@@ -11,6 +11,8 @@ import type { Session } from '../auth/sessions.repository.js';
 import {
   type MonthlyReport,
   monthlyReportSchema,
+  type NetWorthReport,
+  netWorthReportSchema,
   type SpendingReport,
   spendingReportSchema,
 } from './reports.schemas.js';
@@ -27,6 +29,15 @@ export class ReportsController {
     @Query({ schema: monthRangeSchema }) range: MonthRange,
   ): Promise<MonthlyReport> {
     return this.reports.getMonthly(userId, range);
+  }
+
+  @Get('net-worth')
+  @ResponseSchema(netWorthReportSchema)
+  getNetWorth(
+    @CurrentSession() { userId }: Session,
+    @Query({ schema: monthRangeSchema }) range: MonthRange,
+  ): Promise<NetWorthReport> {
+    return this.reports.getNetWorth(userId, range);
   }
 
   @Get('spending')

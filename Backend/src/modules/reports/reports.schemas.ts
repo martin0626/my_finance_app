@@ -49,6 +49,19 @@ export const spendingReportSchema = z
   })
   .meta({ id: 'SpendingReport' });
 
+export const netWorthReportSchema = z
+  .object({
+    /** The user's base currency. */
+    currency: currencyCodeSchema,
+    /** The sum of all account balances, future transactions included. */
+    currentMinor: z.int(),
+    /** At the end of every month in the range, oldest first. */
+    items: z.array(z.object({ month: monthSchema, netWorthMinor: z.int() })),
+  })
+  .meta({ id: 'NetWorthReport' });
+
+export type NetWorthReport = z.infer<typeof netWorthReportSchema>;
+
 export type SpendingReport = z.infer<typeof spendingReportSchema>;
 
 export type MonthlyReport = z.infer<typeof monthlyReportSchema>;
