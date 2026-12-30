@@ -3,7 +3,7 @@
 Personal finance API for daily expenses, savings and, later, investments.
 It starts with two users, each with their own separate data, and may serve more people later. Nothing is shared between users for now.
 
-**Status:** phases 1 to 3 are built. Progress is tracked in `docs/PLAN.md`. Follow the build order below. Update this file when a decision, command or convention changes.
+**Status:** phases 1 to 4 are built. Progress is tracked in `docs/PLAN.md`. Follow the build order below. Update this file when a decision, command or convention changes.
 
 ## Stack
 
@@ -67,6 +67,7 @@ src/
     transactions/    # income, expenses, transfers
     currencies/      # currencies, fixed rates, conversion
     reports/         # read-only
+    budgets/         # monthly budget per category
     investments/     # phase 6
 test/                # e2e tests and helpers
 ```
@@ -90,6 +91,7 @@ Files in a module: `x.module.ts`, `x.controller.ts`, `x.service.ts`, `x.reposito
 | `categories` | user_id, name, kind (`income`, `expense`), parent_id, archived_at |
 | `transfers` | user_id |
 | `transactions` | account_id, category_id, transfer_id, kind, amount_minor, occurred_on, note, original_amount_minor, original_currency |
+| `budgets` | user_id, category_id (unique), amount_minor, currency |
 
 - Transactions have no `user_id`; they belong to the user who owns their account.
 - Account types: `general`, `cash`, `bank`, `savings`, `investment`.
@@ -98,6 +100,7 @@ Files in a module: `x.module.ts`, `x.controller.ts`, `x.service.ts`, `x.reposito
 - Prisma models are PascalCase with camelCase fields, mapped to snake_case with `@map` and `@@map`.
 - Accounts and categories are archived, never deleted. Archived ones take no new transactions, but their old ones stay editable.
 - Fixed after creation: an account's currency, and the kind of a category or transaction.
+- A budget is one standing amount per expense category, the same for every month. Subcategories count towards the budget of their parent.
 - Categories nest one level deep, and a subcategory has the kind of its parent. Archiving a category archives its subcategories.
 - `LedgerService` in the `transactions` module gives `accounts` its balances and opening balances, so the two modules don't import each other in a circle.
 
@@ -113,8 +116,9 @@ These are the most important rules in the project.
 6. **Savings are transfers, not expenses.** A transfer is exactly two transactions sharing a `transfer_id`, written in one database transaction, and also edited and deleted together.
 7. In a same-currency transfer the two amounts sum to zero. In a cross-currency transfer the user gives both amounts. A bank fee is a separate expense.
 8. Income and expenses always have a category. Transfers and adjustments have no category and never count as income or spending.
-9. Balances are always calculated as `SUM(amount_minor)`, never stored. An opening balance is an `adjustment` transaction. It is created with the account, and corrected or deleted through `/transactions/:id`.
-10. `occurred_on` is a calendar day (`@db.Date`) and `YYYY-MM-DD` in the API. Never convert it through a local timezone.
+9. In reports, savings are the net transfers into `savings` and `investment` accounts.
+10. Balances are always calculated as `SUM(amount_minor)`, never stored. An opening balance is an `adjustment` transaction. It is created with the account, and corrected or deleted through `/transactions/:id`.
+11. `occurred_on` is a calendar day (`@db.Date`) and `YYYY-MM-DD` in the API. Never convert it through a local timezone.
 
 ## Currencies
 

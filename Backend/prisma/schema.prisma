@@ -23,6 +23,7 @@ model User {
   accounts   Account[]
   categories Category[]
   transfers  Transfer[]
+  budgets    Budget[]
 
   @@map("users")
 }
@@ -52,6 +53,7 @@ model Currency {
   users                User[]
   accounts             Account[]
   originalTransactions Transaction[]
+  budgets              Budget[]
 
   @@map("currencies")
 }
@@ -106,11 +108,33 @@ model Category {
   user         User          @relation(fields: [userId], references: [id], onDelete: Restrict)
   parent       Category?     @relation("subcategories", fields: [parentId], references: [id], onDelete: Restrict)
   children     Category[]    @relation("subcategories")
+  budget       Budget?
   transactions Transaction[]
 
   @@index([userId])
   @@index([parentId])
   @@map("categories")
+}
+
+/// What the user wants to spend on a category in a month, the same every month.
+model Budget {
+  id          String   @id @default(uuid(7)) @db.Uuid
+  userId      String   @map("user_id") @db.Uuid
+  categoryId  String   @unique @map("category_id") @db.Uuid
+  /// Always positive, in minor units of `currency`.
+  amountMinor BigInt   @map("amount_minor")
+  /// The user's base currency when the budget was set.
+  currency    String   @db.Char(3)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  user        User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  currencyRow Currency @relation(fields: [currency], references: [code], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([currency])
+  @@map("budgets")
 }
 
 enum TransactionKind {

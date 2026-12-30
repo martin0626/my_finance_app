@@ -9,7 +9,7 @@ import { createSignedInUser } from './session.js';
 export async function createClient(app: TestApp) {
   const { user, cookie } = await createSignedInUser(app);
   const send =
-    (method: 'get' | 'post' | 'patch' | 'delete') =>
+    (method: 'get' | 'post' | 'put' | 'patch' | 'delete') =>
     (path: string, body?: object) =>
       request(app.getHttpServer())
         [method](`/api/v1${path}`)
@@ -21,6 +21,7 @@ export async function createClient(app: TestApp) {
     user,
     get: send('get'),
     post: send('post'),
+    put: send('put'),
     patch: send('patch'),
     delete: send('delete'),
   };

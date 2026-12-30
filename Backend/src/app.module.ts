@@ -14,6 +14,7 @@ import { AccountsModule } from './modules/accounts/accounts.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { OriginGuard } from './modules/auth/origin.guard.js';
 import { SessionGuard } from './modules/auth/session.guard.js';
+import { BudgetsModule } from './modules/budgets/budgets.module.js';
 import { CategoriesModule } from './modules/categories/categories.module.js';
 import { CurrenciesModule } from './modules/currencies/currencies.module.js';
 import { ReportsModule } from './modules/reports/reports.module.js';
@@ -39,6 +40,7 @@ import { UsersModule } from './modules/users/users.module.js';
     CategoriesModule,
     TransactionsModule,
     ReportsModule,
+    BudgetsModule,
   ],
   controllers: [HealthController],
   providers: [

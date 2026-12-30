@@ -14,6 +14,7 @@ import {
   summarizeMonths,
   summarizeNetWorth,
   summarizeSpending,
+  sumSpending,
 } from './report-rules.js';
 import { ReportsRepository } from './reports.repository.js';
 import type {
@@ -48,6 +49,19 @@ export class ReportsService {
     });
     const entries = await this.findEntries(userId, days, currency, ['expense']);
     return { currency, ...summarizeSpending(categories, entries) };
+  }
+
+  /** For budgets. Subcategories also count towards their parent. */
+  async getSpentByCategory(
+    userId: string,
+    days: DayRange,
+    currency: string,
+  ): Promise<Map<string, number>> {
+    const categories = await this.categories.list(userId, {
+      includeArchived: true,
+    });
+    const entries = await this.findEntries(userId, days, currency, ['expense']);
+    return sumSpending(categories, entries);
   }
 
   async getNetWorth(
