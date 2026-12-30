@@ -1,0 +1,10 @@
+packages:
+  - '.'
+
+# Exact versions, so an install never changes behaviour on its own.
+saveExact: true
+
+# Packages allowed to run install scripts.
+allowBuilds:
+  # Uses its prebuilt binary, so the build script isn't needed.
+  '@parcel/watcher': false
