@@ -1,0 +1,47 @@
+import { Injectable } from '@nestjs/common';
+import {
+  type DayRange,
+  daysOf,
+  type MonthRange,
+  monthsIn,
+} from '../../common/month.js';
+import { CurrenciesService } from '../currencies/currencies.service.js';
+import type { Transaction } from '../transactions/transactions.schemas.js';
+import { UsersService } from '../users/users.service.js';
+import { type ReportEntry, summarizeMonths } from './report-rules.js';
+import { ReportsRepository } from './reports.repository.js';
+import type { MonthlyReport } from './reports.schemas.js';
+
+@Injectable()
+export class ReportsService {
+  constructor(
+    private readonly reports: ReportsRepository,
+    private readonly users: UsersService,
+    private readonly currencies: CurrenciesService,
+  ) {}
+
+  async getMonthly(userId: string, range: MonthRange): Promise<MonthlyReport> {
+    const { baseCurrency: currency } = await this.users.get(userId);
+    const entries = await this.findEntries(userId, daysOf(range), currency, [
+      'income',
+      'expense',
+      'transfer',
+    ]);
+    return { currency, items: summarizeMonths(monthsIn(range), entries) };
+  }
+
+  /** The amounts are converted to `currency`, each one rounded by itself. */
+  private async findEntries(
+    userId: string,
+    days: DayRange,
+    currency: string,
+    kinds: Transaction['kind'][],
+  ): Promise<ReportEntry[]> {
+    const convert = await this.currencies.getConverter(currency);
+    const entries = await this.reports.findEntries(userId, days, kinds);
+    return entries.map((entry) => ({
+      ...entry,
+      amountMinor: convert(entry.amountMinor, entry.currency),
+    }));
+  }
+}

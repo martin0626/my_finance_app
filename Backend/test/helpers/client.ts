@@ -1,4 +1,6 @@
 import request from 'supertest';
+import type { CreateTransaction } from '../../src/modules/transactions/transactions.schemas.js';
+import type { CreateTransfer } from '../../src/modules/transactions/transfers.schemas.js';
 import { testEnv } from '../test-env.js';
 import type { TestApp } from './app.js';
 import { createSignedInUser } from './session.js';
@@ -42,11 +44,29 @@ export async function createAccount(client: Client, fields: object = {}) {
 /** Moves 500 between two accounts and returns the transfer as the API does. */
 export async function createTransfer(
   client: Client,
-  fields: { fromAccountId: string; toAccountId: string } & object,
+  fields: Partial<CreateTransfer> &
+    Pick<CreateTransfer, 'fromAccountId' | 'toAccountId'>,
 ) {
   const { body } = await client
     .post('/transfers', {
       amountMinor: 500,
+      occurredOn: '2026-03-15',
+      ...fields,
+    })
+    .expect(201);
+  return body;
+}
+
+/** Records an expense of 1000 and returns the transaction as the API does. */
+export async function createTransaction(
+  client: Client,
+  fields: Partial<CreateTransaction> &
+    Pick<CreateTransaction, 'accountId' | 'categoryId'>,
+) {
+  const { body } = await client
+    .post('/transactions', {
+      kind: 'expense',
+      amountMinor: -1000,
       occurredOn: '2026-03-15',
       ...fields,
     })
