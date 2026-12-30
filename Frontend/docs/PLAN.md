@@ -23,7 +23,7 @@ Read `CLAUDE.md` first. It holds the architecture, module rules and conventions.
 ## Phase 1: Foundation
 
 - [x] **1.1 Scaffold.** Vite React TypeScript template with pnpm, without overwriting `CLAUDE.md` and `PLAN.md`. Add the `@/` alias, the `/api` dev proxy to `http://localhost:3000`, the scripts from `CLAUDE.md`, and `.gitignore`.
-- [ ] **1.2 Code checks.** oxlint, stylelint (`stylelint-config-standard-scss`), Prettier and dependency-cruiser with the config in [Appendix C](#appendix-c-checks). Prove that the module rules work: add a forbidden import, see it fail, remove it.
+- [x] **1.2 Code checks.** oxlint, stylelint (`stylelint-config-standard-scss`), Prettier and dependency-cruiser with the config in [Appendix C](#appendix-c-checks). Prove that the module rules work: add a forbidden import, see it fail, remove it.
 - [ ] **1.3 Sass and colours.** `sass-embedded` 1.x and the files in `shared/styles` from [Appendix A](#appendix-a-sass-and-colours). Add the reset, focus outline and safe areas to `global.scss`, and the Onest font from `@fontsource-variable/onest`. Prove that it works: use a wrong colour name, then remove a colour from one theme, and see the build stop both times.
 - [ ] **1.4 Theme.** `public/theme-init.js` loaded in `<head>`, and `shared/theme` with a `useTheme` hook: `system`, `light`, `dark`. It follows the phone live when set to `system`, and also updates `<meta name="theme-color">`.
 - [ ] **1.5 Languages.** i18next as in [Appendix B](#appendix-b-languages), typed keys, `<html lang>`, the formatters in `shared/lib/format`, and the test that both languages have the same keys.

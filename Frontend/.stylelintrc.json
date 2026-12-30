@@ -1,0 +1,32 @@
+{
+  "extends": "stylelint-config-standard-scss",
+  "rules": {
+    "selector-class-pattern": null,
+    "max-nesting-depth": 2,
+    "declaration-block-no-redundant-longhand-properties": null,
+    "at-rule-disallowed-list": ["import", "extend"],
+    "color-no-hex": true,
+    "color-hex-length": "long",
+    "color-named": "never",
+    "function-disallowed-list": [
+      "rgb",
+      "rgba",
+      "hsl",
+      "hsla",
+      "oklch",
+      "oklab",
+      "lab",
+      "lch",
+      "hwb"
+    ],
+    "declaration-property-value-disallowed-list": {
+      "/.*/": ["/var\\(--color-/"]
+    }
+  },
+  "overrides": [
+    {
+      "files": ["src/shared/styles/_colors.scss"],
+      "rules": { "color-no-hex": null }
+    }
+  ]
+}
