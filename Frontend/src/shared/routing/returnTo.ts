@@ -19,6 +19,7 @@ export function rememberReturnTo(value: string | undefined): void {
   const path = toSafePath(value);
   try {
     if (path) sessionStorage.setItem(STORAGE_KEY, path);
+    else sessionStorage.removeItem(STORAGE_KEY);
   } catch {
     // Without storage the user lands on Home.
   }

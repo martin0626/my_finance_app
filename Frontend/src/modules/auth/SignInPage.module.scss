@@ -1,0 +1,130 @@
+@use '@/shared/styles' as *;
+
+.page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: space(8);
+  justify-content: space-between;
+  min-height: 100dvh;
+  padding: max(104px, calc(env(safe-area-inset-top) + #{space(16)})) space(5)
+    max(#{space(10)}, env(safe-area-inset-bottom));
+  background: color('surface');
+
+  @include from($tablet) {
+    padding: 130px calc(50% - 240px) 90px;
+  }
+
+  @include from($desktop) {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 0;
+    align-items: stretch;
+    padding: 0;
+    background: color('bg');
+  }
+}
+
+.controls {
+  position: absolute;
+  top: max(#{space(10)}, env(safe-area-inset-top));
+  right: space(3);
+  left: space(3);
+  display: flex;
+  gap: space(2);
+  justify-content: space-between;
+
+  @include from($tablet) {
+    top: space(8);
+    right: space(8);
+    left: space(8);
+  }
+
+  @include from($desktop) {
+    top: space(6);
+    right: auto;
+    left: space(6);
+  }
+}
+
+.picture {
+  @include from($tablet) {
+    margin: 0 calc(-1 * #{space(10)});
+  }
+
+  @include from($desktop) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    order: 1;
+    margin: 0;
+    padding: space(10);
+    background: color('surface');
+  }
+
+  > svg {
+    @include from($desktop) {
+      max-width: 600px;
+    }
+  }
+}
+
+.content {
+  @include from($desktop) {
+    align-self: center;
+    justify-self: center;
+    width: 100%;
+    max-width: calc(440px + #{space(20)});
+    padding: space(24) space(10);
+  }
+
+  > h1 {
+    max-width: 440px;
+    margin-bottom: space(3);
+  }
+}
+
+.intro {
+  @include text('lead');
+
+  margin-bottom: space(8);
+  color: color('text-soft');
+}
+
+.error {
+  @include text('body');
+
+  margin-bottom: space(5);
+  padding: space(3) space(4);
+  border: 1px solid color('field-border');
+  border-radius: 14px;
+  background: color('bg');
+}
+
+.google {
+  @include text('lead-strong');
+
+  display: flex;
+  gap: space(3);
+  align-items: center;
+  justify-content: center;
+  min-height: 56px;
+  padding: space(2) space(5);
+  border: 1px solid color('google-border');
+  border-radius: 28px;
+  background: color('google');
+  color: color('on-google');
+  text-align: center;
+
+  @include hover {
+    text-decoration: underline;
+  }
+}
+
+.privacy {
+  @include text('note');
+
+  margin-top: space(4);
+  color: color('text-soft');
+  text-align: center;
+}

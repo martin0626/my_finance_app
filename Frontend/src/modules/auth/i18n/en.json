@@ -1,4 +1,10 @@
 {
   "title": "See where each day goes",
-  "signIn": "Sign in with Google"
+  "intro": "Write down what you spend as it happens. Bigger coins mean bigger days.",
+  "signIn": "Sign in with Google",
+  "privacy": "Only you can see your accounts and spending.",
+  "errors": {
+    "not_allowed": "This Google account can’t use the app. Try another account, or ask the owner to add yours.",
+    "sign_in_failed": "Signing in didn’t finish. Try again."
+  }
 }

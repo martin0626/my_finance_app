@@ -217,6 +217,8 @@ Loading (skeletons shaped like the content), empty (says what to do next), error
 - Unit test money parsing, date helpers, formatting in both languages and the amount keypad logic.
 - Component tests use Testing Library and find elements by role and visible name. Mock the network with MSW, not hooks or modules.
 - Playwright covers the main flows on a phone (390 × 844), tablet (820 × 1180) and computer (1440 × 900), in light and dark and in English and Bulgarian, with an axe accessibility check on each page.
+- Playwright tests the real build with a mocked API (`e2e/helpers.ts`). On a computer it uses the installed Edge, so no browser has to be downloaded.
+- Component tests share the mocked network in `test/server.ts`. A request without a mock fails the test.
 - A bug fix starts with a failing test.
 
 ## Code style
