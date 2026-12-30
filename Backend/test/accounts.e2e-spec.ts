@@ -82,9 +82,9 @@ describe('Accounts (e2e)', () => {
   it('renames an account, but keeps its currency fixed', async () => {
     const { id } = await createAccount(client);
     const { body } = await client
-      .patch(`/accounts/${id}`, { name: 'Main', type: 'savings' })
+      .patch(`/accounts/${id}`, { name: 'Main', type: 'general' })
       .expect(200);
-    expect(body).toMatchObject({ name: 'Main', type: 'savings' });
+    expect(body).toMatchObject({ name: 'Main', type: 'general' });
     await client.patch(`/accounts/${id}`, { currency: 'USD' }).expect(400);
     await client.patch(`/accounts/${id}`, {}).expect(400);
   });

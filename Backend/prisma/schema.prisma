@@ -56,6 +56,7 @@ model Currency {
 }
 
 enum AccountType {
+  general
   cash
   bank
   savings

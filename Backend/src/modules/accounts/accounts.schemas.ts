@@ -4,6 +4,7 @@ import { amountMinorSchema, currencyCodeSchema } from '../../common/money.js';
 import { textSchema } from '../../common/text.js';
 
 export const accountTypeSchema = z.enum([
+  'general',
   'cash',
   'bank',
   'savings',

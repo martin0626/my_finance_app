@@ -93,7 +93,7 @@ Files in a module: `x.module.ts`, `x.controller.ts`, `x.service.ts`, `x.reposito
 | `transactions` | account_id, category_id, transfer_id, kind, amount_minor, occurred_on, note, original_amount_minor, original_currency |
 
 - Transactions have no `user_id`; they belong to the user who owns their account.
-- Account types: `cash`, `bank`, `savings`, `investment`.
+- Account types: `general`, `cash`, `bank`, `savings`, `investment`.
 - Transaction kinds: `income`, `expense`, `transfer`, `adjustment`.
 - IDs are UUIDv7: `@default(uuid(7)) @db.Uuid`.
 - Prisma models are PascalCase with camelCase fields, mapped to snake_case with `@map` and `@@map`.
