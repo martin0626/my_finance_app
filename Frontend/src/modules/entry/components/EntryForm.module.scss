@@ -37,7 +37,9 @@
 
 .details {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  // Two columns, or one on the narrowest phones, where the date wouldn't fit.
+  grid-template-columns: repeat(auto-fit, minmax(max(140px, 40%), 1fr));
   gap: space(2);
 
   @include from($tablet) {

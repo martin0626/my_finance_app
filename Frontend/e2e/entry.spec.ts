@@ -111,3 +111,15 @@ test('the form works at 320 px and at the exact breakpoints', async ({ page }, {
     await expectGoodPage(page);
   }
 });
+
+test('shows the whole date at 320 px', async ({ page }, { project }) => {
+  test.skip(project.name !== 'phone', 'sets its own size');
+  await page.setViewportSize({ width: 320, height: 640 });
+  await mockApi(page, { theme: 'light', language: 'bg' });
+  await page.goto('/?entry=new');
+  const date = page.getByText('30.12.2026 г.', { exact: true });
+  await expect(date).toBeVisible();
+  const cutOff = await date.evaluate((el) => el.scrollWidth - el.clientWidth);
+  expect(cutOff).toBe(0);
+  await expectGoodPage(page);
+});
