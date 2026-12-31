@@ -111,11 +111,48 @@ enum CategoryKind {
   @@map("category_kind")
 }
 
+/// The categories every user starts with, in the order the app shows them.
+enum CategoryKey {
+  groceries
+  eating_out
+  transport
+  home_and_bills
+  shopping
+  health
+  salary
+  gift
+  other_income
+
+  @@map("category_key")
+}
+
+enum CategoryIcon {
+  basket
+  cup
+  bus
+  house
+  bag
+  heart
+  briefcase
+  gift
+  coins
+  bolt
+  ticket
+  plane
+  tag
+
+  @@map("category_icon")
+}
+
 model Category {
   id         String       @id @default(uuid(7)) @db.Uuid
   userId     String       @map("user_id") @db.Uuid
   name       String
   kind       CategoryKind
+  /// Set on a category every user starts with, until they rename it. The
+  /// frontend translates its name.
+  defaultKey CategoryKey? @map("default_key")
+  icon       CategoryIcon @default(tag)
   /// Set on a subcategory. A subcategory has no subcategories of its own.
   parentId   String?      @map("parent_id") @db.Uuid
   archivedAt DateTime?    @map("archived_at") @db.Timestamptz(3)
@@ -128,7 +165,7 @@ model Category {
   budget       Budget?
   transactions Transaction[]
 
-  @@index([userId])
+  @@unique([userId, defaultKey])
   @@index([parentId])
   @@map("categories")
 }

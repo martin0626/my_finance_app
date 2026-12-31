@@ -3,6 +3,35 @@ import { textSchema } from '../../common/text.js';
 
 export const categoryKindSchema = z.enum(['income', 'expense']);
 
+/** The categories every user starts with. */
+export const categoryKeySchema = z.enum([
+  'groceries',
+  'eating_out',
+  'transport',
+  'home_and_bills',
+  'shopping',
+  'health',
+  'salary',
+  'gift',
+  'other_income',
+]);
+
+export const categoryIconSchema = z.enum([
+  'basket',
+  'cup',
+  'bus',
+  'house',
+  'bag',
+  'heart',
+  'briefcase',
+  'gift',
+  'coins',
+  'bolt',
+  'ticket',
+  'plane',
+  'tag',
+]);
+
 const nameSchema = textSchema(100);
 
 export const createCategorySchema = z
@@ -11,6 +40,8 @@ export const createCategorySchema = z
     kind: categoryKindSchema,
     /** Makes it a subcategory. The parent must be of the same kind. */
     parentId: z.uuid().optional(),
+    /** Leave out for the plain `tag`. */
+    icon: categoryIconSchema.optional(),
   })
   .meta({ id: 'CreateCategory' });
 
@@ -18,7 +49,9 @@ export type CreateCategory = z.infer<typeof createCategorySchema>;
 
 export const updateCategorySchema = z
   .strictObject({
+    /** A new name makes a default category the user's own. */
     name: nameSchema,
+    icon: categoryIconSchema,
     /** `null` makes it a top-level category. */
     parentId: z.uuid().nullable(),
     /** Archiving a category also archives its subcategories. */
@@ -40,6 +73,12 @@ export const categorySchema = z
   .object({
     id: z.uuid(),
     name: z.string(),
+    /**
+     * Set on a default category that the user hasn't renamed. Show a translated
+     * name for it instead of `name`.
+     */
+    defaultKey: categoryKeySchema.nullable(),
+    icon: categoryIconSchema,
     kind: categoryKindSchema,
     parentId: z.uuid().nullable(),
     archived: z.boolean(),

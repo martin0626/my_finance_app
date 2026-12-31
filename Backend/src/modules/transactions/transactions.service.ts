@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { DomainError } from '../../common/domain-error.js';
+import { daysBefore } from '../../common/calendar-day.js';
 import { encodeCursor } from '../../common/pagination.js';
 import { assertNotInFuture } from '../../common/today.js';
 import { AccountsService } from '../accounts/accounts.service.js';
@@ -9,11 +10,15 @@ import { assertValidAmounts } from './transaction-rules.js';
 import { TransactionsRepository } from './transactions.repository.js';
 import type {
   CreateTransaction,
+  FrequentExpenses,
   ListTransactionsQuery,
   Transaction,
   TransactionPage,
   UpdateTransaction,
 } from './transactions.schemas.js';
+
+/** Recent enough to be a habit the user still has. */
+const FREQUENT_DAYS = 60;
 
 @Injectable()
 export class TransactionsService {
@@ -65,6 +70,15 @@ export class TransactionsService {
       nextCursor:
         last && found.length > query.limit ? encodeCursor(last) : null,
     };
+  }
+
+  async listFrequent(
+    userId: string,
+    limit: number,
+    today: string,
+  ): Promise<FrequentExpenses> {
+    const from = daysBefore(today, FREQUENT_DAYS);
+    return { items: await this.transactions.findFrequent(userId, from, limit) };
   }
 
   /**

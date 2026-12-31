@@ -17,8 +17,19 @@ import { Today } from '../../common/today.js';
 import { CurrentSession } from '../auth/current-session.decorator.js';
 import type { Session } from '../auth/sessions.repository.js';
 import {
+  type DailyTotals,
+  type DailyTotalsQuery,
+  dailyTotalsQuerySchema,
+  dailyTotalsSchema,
+} from '../reports/reports.schemas.js';
+import { ReportsService } from '../reports/reports.service.js';
+import {
   type CreateTransaction,
   createTransactionSchema,
+  type FrequentExpenses,
+  frequentExpensesSchema,
+  type FrequentQuery,
+  frequentQuerySchema,
   type ListTransactionsQuery,
   listTransactionsQuerySchema,
   type Transaction,
@@ -32,7 +43,10 @@ import { TransactionsService } from './transactions.service.js';
 
 @Controller('transactions')
 export class TransactionsController {
-  constructor(private readonly transactions: TransactionsService) {}
+  constructor(
+    private readonly transactions: TransactionsService,
+    private readonly reports: ReportsService,
+  ) {}
 
   @Post()
   @ResponseSchema(transactionSchema, HttpStatus.CREATED)
@@ -52,6 +66,26 @@ export class TransactionsController {
     query: ListTransactionsQuery,
   ): Promise<TransactionPage> {
     return this.transactions.list(userId, query);
+  }
+
+  // Before `:id`, which would match it too.
+  @Get('daily-totals')
+  @ResponseSchema(dailyTotalsSchema)
+  getDailyTotals(
+    @CurrentSession() { userId }: Session,
+    @Query({ schema: dailyTotalsQuerySchema }) { month }: DailyTotalsQuery,
+  ): Promise<DailyTotals> {
+    return this.reports.getDailyTotals(userId, month);
+  }
+
+  @Get('frequent')
+  @ResponseSchema(frequentExpensesSchema)
+  listFrequent(
+    @CurrentSession() { userId }: Session,
+    @Query({ schema: frequentQuerySchema }) { limit }: FrequentQuery,
+    @Today() today: string,
+  ): Promise<FrequentExpenses> {
+    return this.transactions.listFrequent(userId, limit, today);
   }
 
   @Get(':id')

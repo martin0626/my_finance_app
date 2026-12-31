@@ -61,6 +61,35 @@ describe('Reports (e2e)', () => {
 
   afterAll(() => app.close());
 
+  it('adds up the spending of each day in a month', async () => {
+    const totals = async (from: Client, month: string) =>
+      (
+        await from
+          .get('/transactions/daily-totals')
+          .query({ month })
+          .expect(200)
+      ).body;
+
+    // The refund counts, transfers and income don't.
+    expect(await totals(client, '2026-02')).toEqual({
+      currency: 'EUR',
+      month: '2026-02',
+      totalMinor: 2500,
+      items: [
+        { day: '2026-02-01', spentMinor: 3000 },
+        { day: '2026-02-28', spentMinor: -500 },
+      ],
+    });
+    // Converted from dollars.
+    expect(await totals(client, '2026-03')).toMatchObject({ totalMinor: 1407 });
+    expect(await totals(await createClient(app), '2026-02')).toMatchObject({
+      totalMinor: 0,
+      items: [],
+    });
+    await client.get('/transactions/daily-totals?month=2026-13').expect(400);
+    await client.get('/transactions/daily-totals').expect(400);
+  });
+
   const spend = (fields: Partial<CreateTransaction>) =>
     createTransaction(client, {
       accountId: bank.id,

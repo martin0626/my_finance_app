@@ -49,6 +49,30 @@ export const spendingReportSchema = z
   })
   .meta({ id: 'SpendingReport' });
 
+export const dailyTotalsQuerySchema = z.strictObject({ month: monthSchema });
+
+export type DailyTotalsQuery = z.infer<typeof dailyTotalsQuerySchema>;
+
+export const dailyTotalsSchema = z
+  .object({
+    /** The user's base currency. */
+    currency: currencyCodeSchema,
+    month: monthSchema,
+    /** Expenses less refunds. The sum of the items. */
+    totalMinor: z.int(),
+    /** Only days with expenses or refunds, oldest first. */
+    items: z.array(
+      z.object({
+        day: z.iso.date(),
+        /** Positive. Negative only when refunds exceed the expenses. */
+        spentMinor: z.int(),
+      }),
+    ),
+  })
+  .meta({ id: 'DailyTotals' });
+
+export type DailyTotals = z.infer<typeof dailyTotalsSchema>;
+
 export const netWorthReportSchema = z
   .object({
     /** The user's base currency. */

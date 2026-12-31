@@ -1018,6 +1018,90 @@
           }
         },
         {
+          "name": "Daily totals",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "session={{sessionToken}}"
+              }
+            ],
+            "description": "Spending per day and for the month, in the base currency.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/daily-totals?month=2026-12",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transactions",
+                "daily-totals"
+              ],
+              "query": [
+                {
+                  "key": "month",
+                  "value": "2026-12"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Frequent expenses",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Status is 200', () => pm.expect(pm.response.code).to.eql(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Cookie",
+                "value": "session={{sessionToken}}"
+              }
+            ],
+            "description": "What was repeated in the last 60 days. Empty until an expense repeats.",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transactions/frequent?limit=3",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transactions",
+                "frequent"
+              ],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "3"
+                }
+              ]
+            }
+          }
+        },
+        {
           "name": "Get transaction",
           "event": [
             {

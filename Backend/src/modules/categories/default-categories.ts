@@ -1,19 +1,34 @@
 import type { NewCategory } from './categories.repository.js';
 
-/** What a new user starts with. "Other" is for what fits nowhere else. */
+/** What a new user starts with, in the order the app shows them. */
 export const DEFAULT_CATEGORIES: readonly NewCategory[] = [
-  { kind: 'expense', name: 'Groceries' },
-  { kind: 'expense', name: 'Eating out' },
-  { kind: 'expense', name: 'Housing' },
-  { kind: 'expense', name: 'Utilities' },
-  { kind: 'expense', name: 'Transport' },
-  { kind: 'expense', name: 'Health' },
-  { kind: 'expense', name: 'Shopping' },
-  { kind: 'expense', name: 'Entertainment' },
-  { kind: 'expense', name: 'Travel' },
-  { kind: 'expense', name: 'Other' },
-  { kind: 'income', name: 'Salary' },
-  { kind: 'income', name: 'Gifts' },
-  { kind: 'income', name: 'Interest' },
-  { kind: 'income', name: 'Other' },
+  {
+    kind: 'expense',
+    defaultKey: 'groceries',
+    name: 'Groceries',
+    icon: 'basket',
+  },
+  {
+    kind: 'expense',
+    defaultKey: 'eating_out',
+    name: 'Eating out',
+    icon: 'cup',
+  },
+  { kind: 'expense', defaultKey: 'transport', name: 'Transport', icon: 'bus' },
+  {
+    kind: 'expense',
+    defaultKey: 'home_and_bills',
+    name: 'Home and bills',
+    icon: 'house',
+  },
+  { kind: 'expense', defaultKey: 'shopping', name: 'Shopping', icon: 'bag' },
+  { kind: 'expense', defaultKey: 'health', name: 'Health', icon: 'heart' },
+  { kind: 'income', defaultKey: 'salary', name: 'Salary', icon: 'briefcase' },
+  { kind: 'income', defaultKey: 'gift', name: 'Gift', icon: 'gift' },
+  {
+    kind: 'income',
+    defaultKey: 'other_income',
+    name: 'Other income',
+    icon: 'coins',
+  },
 ];

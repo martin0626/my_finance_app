@@ -1,5 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import request from 'supertest';
+import { PrismaService } from '../src/database/prisma.service.js';
+import { CategoriesService } from '../src/modules/categories/categories.service.js';
 import { createTestApp, type TestApp } from './helpers/app.js';
 import { type Client, createCategory, createClient } from './helpers/client.js';
 
@@ -40,6 +42,8 @@ describe('Categories (e2e)', () => {
     expect(transport).toEqual({
       id: expect.any(String),
       name: 'Transport',
+      defaultKey: null,
+      icon: 'tag',
       kind: 'expense',
       parentId: null,
       archived: false,
@@ -54,6 +58,47 @@ describe('Categories (e2e)', () => {
       .patch(`/categories/${fuel.id}`, { name: 'Petrol' })
       .expect(200);
     expect(await names()).toEqual(['Petrol', 'Transport']);
+  });
+
+  it('keeps the key of a default category until it gets another name', async () => {
+    await app
+      .get(CategoriesService)
+      .ensureDefaults(client.user.id, app.get(PrismaService));
+    await createCategory(client, { name: 'Books', icon: 'ticket' });
+    // The defaults come first, in their own order.
+    expect(await names()).toEqual([
+      'Salary',
+      'Gift',
+      'Other income',
+      'Groceries',
+      'Eating out',
+      'Transport',
+      'Home and bills',
+      'Shopping',
+      'Health',
+      'Books',
+    ]);
+
+    const { body: before } = await client.get('/categories').expect(200);
+    const groceries = before.items[3];
+    expect(groceries).toMatchObject({
+      defaultKey: 'groceries',
+      icon: 'basket',
+    });
+    const update = async (changes: object) =>
+      (await client.patch(`/categories/${groceries.id}`, changes).expect(200))
+        .body;
+    expect(await update({ icon: 'bag', name: 'Groceries' })).toMatchObject({
+      defaultKey: 'groceries',
+      icon: 'bag',
+    });
+    expect(await update({ name: 'Food' })).toMatchObject({
+      defaultKey: null,
+      icon: 'bag',
+    });
+    await client
+      .patch(`/categories/${groceries.id}`, { icon: 'x' })
+      .expect(400);
   });
 
   it('nests one level deep and keeps the kind of the parent', async () => {

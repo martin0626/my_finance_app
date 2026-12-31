@@ -308,6 +308,14 @@ describe('Transactions (e2e)', () => {
       ]);
       expect(await notes({ kind: 'income' })).toEqual(['Pay']);
       expect(await notes({ search: 'shop' })).toEqual(['Weekly SHOP']);
+      const inCategories = (...searchCategoryId: string[]) =>
+        notes({ search: 'shop', searchCategoryId });
+      expect(await inCategories(travel.id)).toEqual(['Train', 'Weekly SHOP']);
+      expect(await inCategories(travel.id, fruit.id)).toEqual([
+        'Train',
+        '50% off_apples',
+        'Weekly SHOP',
+      ]);
       // Wildcards are plain text.
       expect(await notes({ search: '%' })).toEqual(['50% off_apples']);
       expect(await notes({ search: 'f_a' })).toEqual(['50% off_apples']);
@@ -321,6 +329,7 @@ describe('Transactions (e2e)', () => {
       { cursor: 'nonsense' },
       { from: '2026-02-30' },
       { accountId: '1' },
+      { search: 'x', searchCategoryId: '1' },
       { unknown: 'x' },
     ])('refuses %j', async (query) => {
       await expectError(
@@ -329,6 +338,58 @@ describe('Transactions (e2e)', () => {
         'validation_failed',
       );
     });
+  });
+
+  it('suggests the expenses that repeat most', async () => {
+    const today = new Date().toISOString().slice(0, 10);
+    const daysAgo = (days: number) => {
+      const date = new Date(`${today}T00:00:00Z`);
+      date.setUTCDate(date.getUTCDate() - days);
+      return date.toISOString().slice(0, 10);
+    };
+    const old = await createCategory(client, { name: 'Old' });
+    const repeat = async (times: number, fields: object) => {
+      for (let i = 0; i < times; i++) {
+        await create({ occurredOn: daysAgo(i), ...fields });
+      }
+    };
+    await repeat(2, { note: 'Lunch', amountMinor: -980 });
+    await repeat(3, { note: 'Coffee', amountMinor: -260 });
+    await repeat(2, { occurredOn: daysAgo(60), amountMinor: -4500 });
+    // None of these is a habit to suggest.
+    await repeat(1, { note: 'Once' });
+    await repeat(4, { note: 'Long ago', occurredOn: daysAgo(61) });
+    await repeat(4, { note: 'Refund', amountMinor: 100 });
+    await repeat(4, { note: 'Archived', categoryId: old.id });
+    await repeat(4, {
+      note: 'Abroad',
+      original: { amountMinor: -1400, currency: 'USD' },
+    });
+    await repeat(4, {
+      kind: 'income',
+      categoryId: salary.id,
+      amountMinor: 200,
+    });
+    await client.patch(`/categories/${old.id}`, { archived: true }).expect(200);
+
+    const frequent = async (query: object = {}, from = client) =>
+      (await from.get('/transactions/frequent').query(query).expect(200)).body
+        .items;
+    const base = {
+      accountId: bank.id,
+      categoryId: groceries.id,
+      currency: 'EUR',
+    };
+    expect(await frequent()).toEqual([
+      { ...base, note: 'Coffee', amountMinor: -260 },
+      { ...base, note: 'Lunch', amountMinor: -980 },
+      { ...base, note: null, amountMinor: -4500 },
+    ]);
+    expect(await frequent({ limit: 1 })).toHaveLength(1);
+    expect(await frequent({}, await createClient(app))).toEqual([]);
+
+    await client.patch(`/accounts/${bank.id}`, { archived: true }).expect(200);
+    expect(await frequent()).toEqual([]);
   });
 
   it("keeps another user's data out of reach", async () => {

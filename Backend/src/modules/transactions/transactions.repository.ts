@@ -6,6 +6,7 @@ import type { Prisma } from '../../generated/prisma/client.js';
 import { accessibleAccounts } from '../accounts/account-access.js';
 import type {
   CreateTransaction,
+  FrequentExpenses,
   ListTransactionsQuery,
   Transaction,
   UpdateTransaction,
@@ -112,6 +113,7 @@ export class TransactionsRepository {
       categoryId,
       kind,
       search,
+      searchCategoryId,
       cursor,
       limit,
     }: ListTransactionsQuery,
@@ -130,7 +132,10 @@ export class TransactionsRepository {
     if (kind) filters.push({ kind });
     if (search) {
       filters.push({
-        note: { contains: escapeLike(search), mode: 'insensitive' },
+        OR: [
+          { note: { contains: escapeLike(search), mode: 'insensitive' } },
+          { categoryId: { in: searchCategoryId ?? [] } },
+        ],
       });
     }
     if (cursor) {
@@ -150,6 +155,51 @@ export class TransactionsRepository {
       select: transactionFields,
     });
     return rows.map(toTransaction);
+  }
+
+  /**
+   * Expenses that were repeated since `from` and could be added again now. Not
+   * refunds, and not purchases abroad, because their rate changes.
+   */
+  async findFrequent(
+    userId: string,
+    from: string,
+    limit: number,
+  ): Promise<FrequentExpenses['items']> {
+    const groups = await this.prisma.transaction.groupBy({
+      by: ['accountId', 'categoryId', 'amountMinor', 'note'],
+      where: {
+        kind: 'expense',
+        amountMinor: { lt: 0 },
+        originalCurrency: null,
+        occurredOn: { gte: toDatabaseDate(from) },
+        account: { ...accessibleAccounts(userId), archivedAt: null },
+        category: { archivedAt: null },
+      },
+      having: { id: { _count: { gt: 1 } } },
+      orderBy: [
+        { _count: { id: 'desc' } },
+        { _max: { occurredOn: 'desc' } },
+        { amountMinor: 'asc' },
+      ],
+      take: limit,
+    });
+    const accounts = await this.prisma.account.findMany({
+      where: { id: { in: groups.map(({ accountId }) => accountId) } },
+      select: { id: true, currency: true },
+    });
+    const currencies = new Map(accounts.map((a) => [a.id, a.currency]));
+    return groups.flatMap(({ accountId, categoryId, amountMinor, note }) => {
+      const currency = currencies.get(accountId);
+      if (!categoryId || !currency) return [];
+      return {
+        accountId,
+        categoryId,
+        amountMinor: toAmountMinor(amountMinor),
+        currency,
+        note,
+      };
+    });
   }
 
   /** The caller has checked that a new account or category is the user's. */

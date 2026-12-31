@@ -9,5 +9,12 @@ export const calendarDaySchema = z.iso
 export const toDatabaseDate = (day: string): Date =>
   new Date(`${day}T00:00:00.000Z`);
 
+/** The day `count` days before `day`. */
+export function daysBefore(day: string, count: number): string {
+  const date = toDatabaseDate(day);
+  date.setUTCDate(date.getUTCDate() - count);
+  return fromDatabaseDate(date);
+}
+
 export const fromDatabaseDate = (date: Date): string =>
   date.toISOString().slice(0, 10);

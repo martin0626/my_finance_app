@@ -179,11 +179,11 @@ describe('Auth (e2e)', () => {
 
       await signIn();
       const first = await prisma.category.findMany({ where: { userId } });
-      expect(first.filter(({ kind }) => kind === 'expense')).toHaveLength(10);
-      expect(first.filter(({ kind }) => kind === 'income')).toHaveLength(4);
+      expect(first.filter(({ kind }) => kind === 'expense')).toHaveLength(6);
+      expect(first.filter(({ kind }) => kind === 'income')).toHaveLength(3);
 
       await signIn();
-      expect(await prisma.category.count({ where: { userId } })).toBe(14);
+      expect(await prisma.category.count({ where: { userId } })).toBe(9);
     });
 
     it('refuses an email that is not on the list', async () => {

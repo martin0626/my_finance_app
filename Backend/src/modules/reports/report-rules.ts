@@ -3,6 +3,7 @@ import type { Account } from '../accounts/accounts.schemas.js';
 import type { Category } from '../categories/categories.schemas.js';
 import type { Transaction } from '../transactions/transactions.schemas.js';
 import type {
+  DailyTotals,
   MonthlyReport,
   NetWorthReport,
   SpendingReport,
@@ -37,6 +38,25 @@ export function summarizeMonths(
     }
   }
   return [...byMonth.values()];
+}
+
+/** Net spending of each day that has any expense or refund. */
+export function summarizeDays(
+  entries: ReportEntry[],
+): Pick<DailyTotals, 'totalMinor' | 'items'> {
+  const byDay = new Map<string, number>();
+  let totalMinor = 0;
+  for (const { kind, amountMinor, occurredOn } of entries) {
+    if (kind !== 'expense') continue;
+    totalMinor -= amountMinor;
+    byDay.set(occurredOn, (byDay.get(occurredOn) ?? 0) - amountMinor);
+  }
+  return {
+    totalMinor,
+    items: [...byDay]
+      .map(([day, spentMinor]) => ({ day, spentMinor }))
+      .sort((a, b) => (a.day < b.day ? -1 : 1)),
+  };
 }
 
 /** Net spending by category. A subcategory also counts towards its parent. */

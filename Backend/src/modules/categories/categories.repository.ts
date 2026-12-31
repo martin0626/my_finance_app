@@ -7,11 +7,14 @@ import type {
   UpdateCategory,
 } from './categories.schemas.js';
 
-export type NewCategory = CreateCategory;
+export type NewCategory = CreateCategory &
+  Partial<Pick<Category, 'defaultKey'>>;
 
 const categoryFields = {
   id: true,
   name: true,
+  defaultKey: true,
+  icon: true,
   kind: true,
   parentId: true,
   archivedAt: true,
@@ -58,7 +61,13 @@ export class CategoriesRepository {
   ): Promise<Category[]> {
     const rows = await this.prisma.category.findMany({
       where: { userId, ...(!includeArchived && { archivedAt: null }) },
-      orderBy: [{ kind: 'asc' }, { name: 'asc' }, { id: 'asc' }],
+      // The defaults come first, in the order of their enum.
+      orderBy: [
+        { kind: 'asc' },
+        { defaultKey: { sort: 'asc', nulls: 'last' } },
+        { name: 'asc' },
+        { id: 'asc' },
+      ],
       select: categoryFields,
     });
     return rows.map(toCategory);
@@ -83,7 +92,10 @@ export class CategoriesRepository {
   async update(
     userId: string,
     id: string,
-    { archived, ...changes }: UpdateCategory,
+    {
+      archived,
+      ...changes
+    }: UpdateCategory & Partial<Pick<Category, 'defaultKey'>>,
     db: Db,
   ): Promise<Category | null> {
     const [row] = await db.category.updateManyAndReturn({

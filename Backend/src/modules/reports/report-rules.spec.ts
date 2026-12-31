@@ -1,5 +1,6 @@
 import {
   type ReportEntry,
+  summarizeDays,
   summarizeMonths,
   summarizeNetWorth,
   summarizeSpending,
@@ -12,6 +13,33 @@ const entry = (fields: Partial<ReportEntry>): ReportEntry => ({
   categoryId: null,
   accountType: 'bank',
   ...fields,
+});
+
+describe('summarizeDays', () => {
+  it('adds up expenses less refunds, oldest day first', () => {
+    expect(
+      summarizeDays(
+        [
+          { occurredOn: '2026-03-20', amountMinor: -300 },
+          { occurredOn: '2026-03-02', amountMinor: -100 },
+          { occurredOn: '2026-03-20', amountMinor: 50 },
+          { occurredOn: '2026-03-05', amountMinor: 70 },
+          { occurredOn: '2026-03-06', kind: 'income' as const },
+        ].map(entry),
+      ),
+    ).toEqual({
+      totalMinor: 280,
+      items: [
+        { day: '2026-03-02', spentMinor: 100 },
+        { day: '2026-03-05', spentMinor: -70 },
+        { day: '2026-03-20', spentMinor: 250 },
+      ],
+    });
+  });
+
+  it('is empty without spending', () => {
+    expect(summarizeDays([])).toEqual({ totalMinor: 0, items: [] });
+  });
 });
 
 describe('summarizeMonths', () => {
@@ -74,6 +102,8 @@ describe('summarizeSpending', () => {
     parentId,
     name: id,
     kind: 'expense' as const,
+    defaultKey: null,
+    icon: 'tag' as const,
     archived: false,
   });
   const categories = [

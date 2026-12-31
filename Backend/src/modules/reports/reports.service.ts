@@ -11,6 +11,7 @@ import type { Transaction } from '../transactions/transactions.schemas.js';
 import { UsersService } from '../users/users.service.js';
 import {
   type ReportEntry,
+  summarizeDays,
   summarizeMonths,
   summarizeNetWorth,
   summarizeSpending,
@@ -18,6 +19,7 @@ import {
 } from './report-rules.js';
 import { ReportsRepository } from './reports.repository.js';
 import type {
+  DailyTotals,
   MonthlyReport,
   NetWorthReport,
   SpendingReport,
@@ -49,6 +51,13 @@ export class ReportsService {
     });
     const entries = await this.findEntries(userId, days, currency, ['expense']);
     return { currency, ...summarizeSpending(categories, entries) };
+  }
+
+  async getDailyTotals(userId: string, month: string): Promise<DailyTotals> {
+    const { baseCurrency: currency } = await this.users.get(userId);
+    const days = daysOf({ from: month, to: month });
+    const entries = await this.findEntries(userId, days, currency, ['expense']);
+    return { currency, month, ...summarizeDays(entries) };
   }
 
   /** For budgets. Subcategories also count towards their parent. */

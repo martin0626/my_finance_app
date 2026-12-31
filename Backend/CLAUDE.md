@@ -88,7 +88,7 @@ Files in a module: `x.module.ts`, `x.controller.ts`, `x.service.ts`, `x.reposito
 | `sessions` | user_id, token_hash, expires_at |
 | `currencies` | code, name, minor_unit (EUR 2, JPY 0) |
 | `accounts` | user_id, name, type, currency, archived_at |
-| `categories` | user_id, name, kind (`income`, `expense`), parent_id, archived_at |
+| `categories` | user_id, name, kind (`income`, `expense`), default_key (unique per user), icon, parent_id, archived_at |
 | `transfers` | user_id |
 | `transactions` | account_id, category_id, transfer_id, kind, amount_minor, occurred_on, note, original_amount_minor, original_currency |
 | `budgets` | user_id, category_id (unique), amount_minor, currency |
@@ -101,6 +101,7 @@ Files in a module: `x.module.ts`, `x.controller.ts`, `x.service.ts`, `x.reposito
 - Accounts and categories are archived, never deleted. Archived ones take no new transactions, but their old ones stay editable.
 - Fixed after creation: an account's currency, and the kind of a category or transaction.
 - A budget is one standing amount per expense category, the same for every month. Subcategories count towards the budget of their parent.
+- `default_key` marks a category every user starts with, so the frontend can translate its name. Renaming the category clears it.
 - Categories nest one level deep, and a subcategory has the kind of its parent. Archiving a category archives its subcategories.
 - `LedgerService` in the `transactions` module gives `accounts` its balances and opening balances, so the two modules don't import each other in a circle.
 
@@ -126,6 +127,7 @@ These are the most important rules in the project.
 - The app is used in EUR for now, so exchange rates are fixed in code: `RATES_PER_EUR` in `currencies/conversion.ts`, the ECB rates of 2026-12-29. There is no rates table, daily job or rates API. Don't add them without asking.
 - BGN is for records from before 2026. Its official fixed rate is 1 EUR = 1.95583 BGN.
 - Write rates as decimal strings, and calculate with `Prisma.Decimal`.
+- `GET /transactions/daily-totals` uses the same rules as the reports, so `ReportsService` calculates it.
 - Convert through EUR with `convertAmount`. If a currency has no rate, return an error instead of guessing.
 - Reports convert each transaction at the fixed rate, whatever its date, round half away from zero to the target currency, then sum. Balances use the same rate.
 - Crypto and shares are investment instruments, not currencies.

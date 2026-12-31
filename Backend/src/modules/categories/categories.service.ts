@@ -68,7 +68,14 @@ export class CategoriesService {
       if (changes.archived) {
         await this.categories.archiveChildren(userId, id, tx);
       }
-      const updated = await this.categories.update(userId, id, changes, tx);
+      const isRenamed = next.name !== current.name;
+      const updated = await this.categories.update(
+        userId,
+        id,
+        // Its own name counts from now on, not the translated one.
+        { ...changes, ...(isRenamed && { defaultKey: null }) },
+        tx,
+      );
       if (!updated) throw categoryNotFound();
       return updated;
     });
