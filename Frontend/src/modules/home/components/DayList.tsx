@@ -51,6 +51,8 @@ export function DayList() {
             ))}
             {list.hasNextPage ? (
               <LoadMore
+                // New for every page, so a short page loads the next one too.
+                key={list.data?.pages.length}
                 isLoading={list.isFetchingNextPage}
                 onLoad={() => void list.fetchNextPage()}
               />

@@ -1,0 +1,8 @@
+@use '@/shared/styles' as *;
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+  padding: space(6) 0;
+}

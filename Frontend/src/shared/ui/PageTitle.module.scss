@@ -4,6 +4,14 @@
   @include text('title');
 }
 
+.large {
+  @include text('title');
+
+  @include from($desktop) {
+    @include text('title-large');
+  }
+}
+
 .hero {
   @include text('hero');
 

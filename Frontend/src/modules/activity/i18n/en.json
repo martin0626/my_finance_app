@@ -1,4 +1,15 @@
 {
   "title": "Activity",
-  "comingSoon": "Coming soon: all your expenses, income and transfers in one list."
+  "search": "Search notes and categories",
+  "filter": "Show",
+  "filters": {
+    "all": "All",
+    "spending": "Spending",
+    "income": "Income"
+  },
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "spent": "{{amount}} spent",
+  "empty": "Nothing here yet. Tap the plus button to add your first expense.",
+  "noMatch": "Nothing matches. Try a shorter word or choose All."
 }

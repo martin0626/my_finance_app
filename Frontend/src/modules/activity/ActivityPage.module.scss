@@ -1,0 +1,22 @@
+@use '@/shared/styles' as *;
+
+.page,
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: space(3);
+}
+
+.page {
+  @include from($desktop) {
+    gap: space(5);
+  }
+}
+
+.controls {
+  @include from($desktop) {
+    flex-direction: row;
+    align-items: center;
+    gap: space(4);
+  }
+}

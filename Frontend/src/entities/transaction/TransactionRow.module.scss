@@ -69,6 +69,8 @@
 
 // The same row as one line of a table.
 .columns {
+  min-height: 59px;
+
   @include from($desktop) {
     grid-template-columns:
       auto minmax(0, 36fr) minmax(0, 24fr) minmax(0, 20fr)

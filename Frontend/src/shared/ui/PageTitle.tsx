@@ -5,8 +5,8 @@ import styles from './PageTitle.module.scss';
 
 interface PageTitleProps {
   children: string;
-  /** `hidden`: only for screen readers, where the design has no title. */
-  look?: 'title' | 'hero' | 'hidden';
+  /** `large`: larger on computers. `hidden`: only for screen readers, where the design has no title. */
+  look?: 'title' | 'large' | 'hero' | 'hidden';
 }
 
 // The page whose title was on screen last. Before the first one it is the page the

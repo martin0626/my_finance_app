@@ -1,0 +1,37 @@
+@use '@/shared/styles' as *;
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 space(3);
+  padding: 14px 0 space(2);
+  border-bottom: 2px solid color('accent');
+  color: color('accent-text');
+
+  @include from($desktop) {
+    padding: space(6) 0 space(2);
+  }
+}
+
+.title {
+  @include text('label');
+
+  @include from($desktop) {
+    @include text('body-strong');
+  }
+}
+
+.spent {
+  @include text('note');
+
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+
+  @include from($desktop) {
+    @include text('label');
+
+    font-weight: 500;
+  }
+}
