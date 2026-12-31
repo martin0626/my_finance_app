@@ -1,0 +1,38 @@
+@use '@/shared/styles' as *;
+
+@mixin sizes($min, $max, $selected) {
+  --coin: calc(#{$min} + (#{$max} - #{$min}) * var(--amount));
+  --selected-coin: max(var(--coin), #{$selected});
+}
+
+.coin {
+  @include sizes(22px, 42px, 30px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--coin);
+  height: var(--coin);
+  margin: 0 auto;
+  border-radius: 50%;
+
+  @include from($tablet) {
+    @include sizes(34px, 70px, 46px);
+  }
+
+  @include from($desktop) {
+    @include sizes(36px, 76px, 50px);
+  }
+
+  &[data-look='spent'] {
+    background: color('coin');
+    color: color('on-coin');
+  }
+
+  &[data-look='selected'] {
+    width: var(--selected-coin);
+    height: var(--selected-coin);
+    background: color('accent');
+    color: color('on-accent');
+  }
+}

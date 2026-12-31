@@ -9,6 +9,10 @@
   @include field-label;
 }
 
+.hiddenLabel {
+  @include field-label-hidden;
+}
+
 .input {
   @include field-control;
 

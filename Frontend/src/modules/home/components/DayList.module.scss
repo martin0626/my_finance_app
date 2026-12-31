@@ -1,0 +1,53 @@
+@use '@/shared/styles' as *;
+
+.section {
+  @include from($desktop) {
+    padding-top: 28px;
+  }
+}
+
+// On phones and tablets the amount above the calendar already says which day it is.
+.title {
+  @include visually-hidden;
+
+  @include from($desktop) {
+    @include text('heading');
+
+    position: static;
+    width: auto;
+    height: auto;
+    padding-bottom: space(3);
+    border-bottom: 2px solid color('accent');
+    clip-path: none;
+    white-space: normal;
+  }
+}
+
+.list {
+  @include from($desktop) {
+    max-height: 500px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+}
+
+.empty {
+  margin-top: space(6);
+  color: color('text-muted');
+}
+
+.loading {
+  display: flex;
+  flex-direction: column;
+  gap: 38px;
+  padding: 19px 0;
+}
+
+.add {
+  display: none;
+  margin-top: space(5);
+
+  @include from($desktop) {
+    display: block;
+  }
+}

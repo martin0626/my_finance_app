@@ -89,5 +89,7 @@
     "openingBalance": "Наличност сега, в {{currency}} (по желание)",
     "balanceInvalid": "Въведете сума, например {{example}}.",
     "add": "Добави сметка"
-  }
+  },
+  "previousMonth": "Предишен месец",
+  "nextMonth": "Следващ месец"
 }

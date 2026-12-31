@@ -89,5 +89,7 @@
     "openingBalance": "Balance now, in {{currency}} (optional)",
     "balanceInvalid": "Enter an amount, such as {{example}}.",
     "add": "Add account"
-  }
+  },
+  "previousMonth": "Previous month",
+  "nextMonth": "Next month"
 }

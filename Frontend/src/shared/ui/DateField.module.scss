@@ -1,0 +1,52 @@
+@use '@/shared/styles' as *;
+@use './field' as *;
+
+.label {
+  @include field-label-hidden;
+}
+
+.button {
+  @include field-control;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: space(2);
+  text-align: start;
+  cursor: pointer;
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.popover {
+  width: 340px;
+  max-width: calc(100vw - #{space(6)});
+  overflow-y: auto;
+  border: 1px solid color('field-border');
+  border-radius: 16px;
+  background: color('bg');
+}
+
+.dialog {
+  padding: space(2) space(4) space(4);
+  outline: none;
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  margin: 0 auto;
+  border-radius: 50%;
+
+  &[data-selected] {
+    background: color('accent');
+    color: color('on-accent');
+  }
+}

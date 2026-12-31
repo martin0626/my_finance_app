@@ -13,6 +13,11 @@
   color: color('text-muted');
 }
 
+// For a design without visible labels. Screen readers still need them.
+@mixin field-label-hidden {
+  @include visually-hidden;
+}
+
 @mixin field-control {
   @include text('body-medium');
 

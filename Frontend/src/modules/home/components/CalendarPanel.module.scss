@@ -1,0 +1,99 @@
+@use '@/shared/styles' as *;
+
+.panel {
+  --day-height: 44px;
+
+  @include from($tablet) {
+    --day-height: 76px;
+  }
+
+  @include from($desktop) {
+    --day-height: 84px;
+
+    padding: 28px;
+    border-radius: 24px;
+    background: color('surface');
+  }
+}
+
+.totals {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: space(2);
+  padding: 6px 0 14px;
+
+  @include from($tablet) {
+    padding: space(3) 0 space(4);
+  }
+
+  @include from($desktop) {
+    padding: 0 space(2) space(5);
+  }
+}
+
+.total {
+  @include text('amount-large');
+
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+
+  @include from($tablet) {
+    @include text('amount-larger');
+  }
+
+  @include from($desktop) {
+    @include text('amount-large');
+  }
+}
+
+// As high as the amount, so nothing moves when it arrives.
+.loading {
+  display: flex;
+  align-items: center;
+  min-width: 220px;
+  min-height: 60px;
+
+  > :first-child {
+    flex: 1;
+  }
+
+  @include from($tablet) {
+    min-height: 66px;
+  }
+
+  @include from($desktop) {
+    min-height: 60px;
+  }
+}
+
+.caption {
+  @include text('body');
+
+  color: color('text-soft');
+
+  @include from($tablet) {
+    @include text('lead');
+  }
+
+  @include from($desktop) {
+    @include text('body');
+  }
+}
+
+// Phones have no room for it.
+.month {
+  display: none;
+  text-align: end;
+
+  @include from($tablet) {
+    display: block;
+  }
+}
+
+.monthTotal {
+  @include text('amount-small');
+
+  font-variant-numeric: tabular-nums;
+}

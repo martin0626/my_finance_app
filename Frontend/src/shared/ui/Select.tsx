@@ -7,15 +7,25 @@ interface SelectProps extends Omit<
   'children' | 'className' | 'id' | 'multiple'
 > {
   label: string;
+  /** Where the design shows no label. Screen readers still read it. */
+  isLabelHidden?: boolean;
   options: readonly { value: string; label: string }[];
 }
 
 /** The browser's own select, because phones show it as a familiar full list. */
-export function Select({ label, options, ...props }: SelectProps) {
+export function Select({
+  label,
+  isLabelHidden = false,
+  options,
+  ...props
+}: SelectProps) {
   const id = useId();
   return (
     <div className={styles.field}>
-      <label htmlFor={id} className={styles.label}>
+      <label
+        htmlFor={id}
+        className={isLabelHidden ? styles.hiddenLabel : styles.label}
+      >
         {label}
       </label>
       <div className={styles.box}>

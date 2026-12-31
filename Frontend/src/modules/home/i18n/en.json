@@ -1,8 +1,19 @@
 {
   "title": "Home",
-  "comingSoon": "Coming soon: your days, and what you spent on each of them.",
   "firstAccount": {
     "title": "Add your first account",
     "text": "Where do you pay from? A bank card or your cash is enough to start."
-  }
+  },
+  "calendar": "Calendar",
+  "spentToday": "spent today",
+  "spentOn": "spent on {{day}}",
+  "spentIn": "spent in {{month}}",
+  "dayLabel": "{{day}}, {{amount}} spent",
+  "dayEmpty": "{{day}}, nothing spent",
+  "dayFuture": "{{day}}, not yet",
+  "allOf": "All of {{month}}",
+  "addToDay": "Add to this day",
+  "addToMonth": "Add to {{month}}",
+  "emptyDay": "Nothing spent this day. Tap the plus button to add an expense here.",
+  "emptyMonth": "Nothing in {{month}} yet. Tap a day, then the plus button, to add an expense."
 }
