@@ -219,6 +219,9 @@ Loading (skeletons shaped like the content), empty (says what to do next), error
 - Playwright covers the main flows on a phone (390 × 844), tablet (820 × 1180) and computer (1440 × 900), in light and dark and in English and Bulgarian, with an axe accessibility check on each page.
 - Playwright tests the real build with a mocked API (`e2e/helpers.ts`). On a computer it uses the installed Edge, so no browser has to be downloaded.
 - Component tests share the mocked network in `test/server.ts`. A request without a mock fails the test.
+- `test/fakeApi.ts` is a small backend in memory with the data of the design. Component tests (`startFakeApi`) and Playwright (`mockApi`) both use it. Its "today" is 30 December 2026.
+- Tests of the whole app, such as adding an expense from Home, are in `src/app/flows`, because only `app` may import every module.
+- Playwright blocks the service worker, except in `e2e/pwa.spec.ts`.
 - A bug fix starts with a failing test.
 
 ## Code style

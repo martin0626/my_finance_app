@@ -91,5 +91,9 @@
     "add": "Add account"
   },
   "previousMonth": "Previous month",
-  "nextMonth": "Next month"
+  "nextMonth": "Next month",
+  "update": {
+    "available": "A new version is ready.",
+    "install": "Update"
+  }
 }

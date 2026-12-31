@@ -6,6 +6,7 @@ import { createBrowserRouter } from 'react-router';
 import { App } from '@/app/App';
 import { i18nReady } from '@/app/i18n';
 import { appRoutes } from '@/app/router';
+import { startUpdates } from '@/app/updates';
 import { routes, takeReturnTo } from '@/shared/routing';
 import { startTheme } from '@/shared/theme';
 
@@ -28,3 +29,5 @@ createRoot(root).render(
     <App router={createBrowserRouter(appRoutes)} />
   </StrictMode>,
 );
+
+startUpdates();

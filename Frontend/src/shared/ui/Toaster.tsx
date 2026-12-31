@@ -12,7 +12,7 @@ export function Toaster() {
   const [isHeld, setIsHeld] = useState(false);
 
   useEffect(() => {
-    if (!toast || isHeld) return;
+    if (!toast || toast.isSticky || isHeld) return;
     const timer = setTimeout(hideToast, VISIBLE_MS);
     return () => clearTimeout(timer);
   }, [toast, isHeld]);

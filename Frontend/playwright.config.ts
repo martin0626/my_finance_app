@@ -15,6 +15,8 @@ export default defineConfig({
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${port}`,
+    // It would answer before the mocked API and files. pwa.spec.ts turns it on.
+    serviceWorkers: 'block',
     // Recording every test makes the whole run much slower.
     trace: 'on-first-retry',
     // Windows has Edge, so nothing needs to be downloaded. CI installs Chromium.

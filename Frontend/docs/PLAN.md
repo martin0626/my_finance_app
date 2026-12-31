@@ -47,7 +47,7 @@ Read `CLAUDE.md` first. It holds the architecture, module rules and conventions.
 - [x] **2.4 `home` module.** See [Home](#home).
 - [x] **2.5 `entry` module.** See [Add expense](#add-expense). It opens over the current page with `useEntry`. Editing and deleting use the same screen, opened by tapping a transaction in Home or Activity.
 - [x] **2.6 `activity` module.** See [Activity](#activity).
-- [ ] **2.7 Install on the phone.** `vite-plugin-pwa` with manifest, icons for iOS and Android, and an "Update available" toast. The service worker stores the app's files only, never API responses, and must ignore `/api` (`navigateFallbackDenylist: [/^\/api\//]`), otherwise Google sign-in breaks.
+- [x] **2.7 Install on the phone.** `vite-plugin-pwa` with manifest, icons for iOS and Android, and an "Update available" toast. The service worker stores the app's files only, never API responses, and must ignore `/api` (`navigateFallbackDenylist: [/^\/api\//]`), otherwise Google sign-in breaks.
 
 **Done when:** from the home screen icon I can add an expense in under 10 seconds, add one to last month, find it in Activity, edit it, delete it and undo, in both languages and themes. On a computer I can do the same with only the keyboard.
 
@@ -182,7 +182,7 @@ I'll check the Bulgarian texts myself at the end of each phase. List any you are
 
 ## Backend changes
 
-The design needs these. The backend plan doesn't have them yet.
+The design needs these. Numbers 1 to 6 and 10 are done. Number 7 was dropped: the app only creates accounts in the user's base currency.
 
 | # | Backend phase | Change |
 |---|---|---|
@@ -195,6 +195,7 @@ The design needs these. The backend plan doesn't have them yet.
 | 7 | 2 | Allow accounts only in the user's base currency until phase 3 adds exchange rates, so totals are never wrong. |
 | 8 | 3 | Creating a transaction with `originalAmountMinor` and `originalCurrency` but no `amountMinor` lets the backend convert it. Add `GET /exchange-rates?date=&from=&to=` for the preview. |
 | 9 | 3 | An option for the transaction list to return a transfer once, with the names of both accounts. |
+| 10 | 2 | `GET /transactions?search=&searchCategoryId=`: transactions whose note contains the text or whose category is one of the given ones. The app finds the categories itself, because it knows their translated names. |
 
 In production, serve the frontend and the API from the same domain, with `/api` forwarded to the backend. Then the session cookie works without extra setup.
 

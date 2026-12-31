@@ -22,6 +22,21 @@ describe('Toaster', () => {
     expect(screen.getByRole('status')).toBeEmptyDOMElement();
   });
 
+  it('keeps a sticky message until it is answered', () => {
+    const onPress = vi.fn();
+    act(() =>
+      showToast({
+        message: 'New version',
+        action: { label: 'Update', onPress },
+        isSticky: true,
+      }),
+    );
+    wait(60_000);
+    fireEvent.click(screen.getByRole('button', { name: 'Update' }));
+    expect(onPress).toHaveBeenCalledOnce();
+    expect(screen.getByRole('status')).toBeEmptyDOMElement();
+  });
+
   it('gives a second message its full time', () => {
     act(() => showToast({ message: 'First' }));
     wait(6000);

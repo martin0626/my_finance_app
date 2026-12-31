@@ -3,6 +3,8 @@ export interface Toast {
   /** Translated. */
   message: string;
   action?: { label: string; onPress: () => void };
+  /** Stays until it is answered or another message comes. */
+  isSticky?: boolean;
 }
 
 let current: Toast | null = null;
