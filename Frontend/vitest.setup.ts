@@ -1,12 +1,15 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
-import { server } from './test/server';
+import { server, startFakeApi } from './test/server';
 
 // Right away, not in beforeAll: the API client keeps the `fetch` it finds when it
 // loads. A request that no test expects is a mistake.
 server.listen({ onUnhandledFrame: 'error' });
 
-afterEach(() => server.resetHandlers());
+afterEach(() => {
+  server.resetHandlers();
+  startFakeApi();
+});
 afterAll(() => server.close());
 
 configure({ asyncUtilTimeout: 5000 });

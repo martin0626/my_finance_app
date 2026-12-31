@@ -1,5 +1,16 @@
 import { dayToUtcDate } from './dates';
-import { formatDay, formatMoney, formatMonth, formatNumber } from './format';
+import {
+  formatDay,
+  formatDayTitle,
+  formatMoney,
+  formatMonth,
+  formatMonthName,
+  formatMonthTitle,
+  formatNumber,
+  formatShortDate,
+  formatWeekdays,
+  getMoneyParts,
+} from './format';
 
 /** Intl puts no-break spaces in numbers. Plain ones are easier to read here. */
 const plain = (text: string) => text.replace(/[\u00a0\u202f]/g, ' ');
@@ -35,6 +46,49 @@ it.each([35.8, Number.NaN])(
     expect(() => formatMoney(money, 'en')).toThrow(RangeError);
   },
 );
+
+it('puts a plus before money that came in', () => {
+  const salary = { amountMinor: 210_000, currency: 'EUR', minorUnit: 2 };
+  expect(formatMoney(salary, 'en', 'always')).toBe('+€2,100.00');
+  expect(plain(formatMoney(salary, 'bg', 'always'))).toBe('+2100,00 €');
+});
+
+it('knows where the signs go while typing', () => {
+  expect(getMoneyParts('EUR', 'en')).toEqual({
+    before: '€',
+    after: '',
+    decimal: '.',
+  });
+  const { before, after, decimal } = getMoneyParts('EUR', 'bg');
+  expect([before, plain(after), decimal]).toEqual(['', ' €', ',']);
+});
+
+describe('titles and names', () => {
+  it('shows a day with its weekday, and another year', () => {
+    const title = (day: string, language: 'en' | 'bg') =>
+      formatDayTitle(day, '2026-12-30', language);
+    expect(title('2026-12-28', 'en')).toBe('Monday 28 December');
+    expect(title('2026-12-28', 'bg')).toBe('Понеделник, 28 декември');
+    expect(title('2025-12-28', 'en')).toBe('Sunday 28 December 2025');
+  });
+
+  it('shows short dates, months and weekdays', () => {
+    expect(formatShortDate('2026-11-14', 'en')).toBe('14 Nov 2026');
+    expect(plain(formatShortDate('2026-11-14', 'bg'))).toBe('14.11.2026 г.');
+    expect(formatMonthName('2026-11', 'bg')).toBe('ноември');
+    expect(plain(formatMonthTitle('2026-11', 'bg'))).toBe('Ноември 2026 г.');
+    expect(formatWeekdays('en')).toEqual([
+      'Mon',
+      'Tue',
+      'Wed',
+      'Thu',
+      'Fri',
+      'Sat',
+      'Sun',
+    ]);
+    expect(formatWeekdays('bg')[0]).toBe('пн');
+  });
+});
 
 describe('dates and numbers', () => {
   it('shows a day and a month', () => {

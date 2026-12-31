@@ -1,5 +1,6 @@
 import { AxeBuilder } from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
+import { createFakeApi, type FakeApi, TODAY } from '../test/fakeApi.ts';
 
 export interface Look {
   theme: 'light' | 'dark';
@@ -13,39 +14,29 @@ export const looks: Look[] = [
   { theme: 'dark', language: 'bg' },
 ];
 
-/** Stands in for the backend: a signed-in user whose profile can change. */
-export async function mockApi(page: Page, look: Look): Promise<void> {
-  let isSignedIn = true;
-  let user = {
-    id: '01990000-0000-7000-8000-000000000001',
-    email: 'maria@example.com',
-    displayName: 'Maria Petrova',
-    baseCurrency: 'EUR',
-    ...look,
-  };
+/**
+ * Stands in for the backend: a signed-in user with the data of the design, on its
+ * day. Changes stay until the test ends.
+ */
+export async function mockApi(
+  page: Page,
+  look: Look,
+  data: Parameters<typeof createFakeApi>[0] = {},
+): Promise<FakeApi> {
+  const api = createFakeApi({ ...data, user: look });
+  await page.clock.setFixedTime(new Date(`${TODAY}T12:00:00`));
   await page.route('**/api/v1/**', async (route) => {
     const request = route.request();
-    const call = `${request.method()} ${new URL(request.url()).pathname}`;
-    if (call === 'POST /api/v1/auth/logout') {
-      isSignedIn = false;
-      return route.fulfill({ status: 204 });
-    }
-    if (!isSignedIn) {
-      return route.fulfill({
-        status: 401,
-        json: { code: 'unauthenticated', message: 'Sign in first' },
-      });
-    }
-    if (call === 'PATCH /api/v1/users/me') {
-      user = { ...user, ...request.postDataJSON() };
-      return route.fulfill({ json: user });
-    }
-    if (call === 'GET /api/v1/auth/me') return route.fulfill({ json: user });
-    return route.fulfill({
-      status: 404,
-      json: { code: 'not_found', message: `No mock for ${call}` },
+    const { status, body } = api.handle({
+      method: request.method(),
+      url: request.url(),
+      body: request.postDataJSON() ?? undefined,
     });
+    await route.fulfill(
+      body === undefined ? { status } : { status, json: body },
+    );
   });
+  return api;
 }
 
 /** Nobody is signed in. The device remembers a look from before. */

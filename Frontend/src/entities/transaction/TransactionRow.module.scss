@@ -1,0 +1,116 @@
+@use '@/shared/styles' as *;
+
+.button {
+  @include button-reset;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 60px;
+  padding: space(2) 0;
+  border-bottom: 1px solid color('line');
+  text-align: start;
+}
+
+.button.row {
+  @include hover {
+    background: color('control');
+  }
+}
+
+.icon {
+  color: color('accent');
+}
+
+.main {
+  display: block;
+  min-width: 0;
+}
+
+.name {
+  @include text('body-medium');
+
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.details {
+  @include text('small');
+
+  display: block;
+  color: color('text-muted');
+}
+
+.amount {
+  @include text('body-strong');
+
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &[data-look='in'] {
+    color: color('accent-text');
+  }
+
+  &[data-look='transfer'] {
+    color: color('text-muted');
+  }
+}
+
+.paid,
+.column {
+  display: none;
+}
+
+// The same row as one line of a table.
+.columns {
+  @include from($desktop) {
+    grid-template-columns:
+      auto minmax(0, 36fr) minmax(0, 24fr) minmax(0, 20fr)
+      minmax(max-content, 16fr);
+    min-height: 53px;
+  }
+
+  .details {
+    @include from($desktop) {
+      display: none;
+    }
+  }
+
+  .main {
+    @include from($desktop) {
+      display: flex;
+      align-items: baseline;
+      gap: 14px;
+    }
+  }
+
+  .paid {
+    @include text('note');
+
+    @include from($desktop) {
+      display: block;
+      flex: none;
+      color: color('text-muted');
+    }
+  }
+
+  .column {
+    @include from($desktop) {
+      display: block;
+      overflow: hidden;
+      color: color('text-muted');
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+
+  .amount {
+    text-align: end;
+  }
+}

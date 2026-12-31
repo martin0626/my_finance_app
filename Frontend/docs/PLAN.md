@@ -41,7 +41,7 @@ Read `CLAUDE.md` first. It holds the architecture, module rules and conventions.
 
 ## Phase 2: Daily expenses
 
-- [ ] **2.1 Entities.** `account`, `category` (with `CategoryIcon` and translated default names), `transaction`, `currency`. Money and date helpers with unit tests.
+- [x] **2.1 Entities.** `account`, `category` (with `CategoryIcon` and translated default names), `transaction`, `currency`. Money and date helpers with unit tests.
 - [ ] **2.2 First-time setup.** A new user has no accounts, so Home asks them to create the first one: name, type (bank or cash) and optional opening balance. In Settings, add managing accounts and categories.
 - [ ] **2.3 `MonthGrid` in `shared/ui`.** Month calendar, weeks start on Monday, 5 or 6 rows, keyboard support. It takes a function that draws each day, so Home uses it for coins and the date picker uses it for plain days.
 - [ ] **2.4 `home` module.** See [Home](#home).

@@ -30,7 +30,9 @@
     "rate_limited": "Too many tries. Wait a minute and try again.",
     "unauthenticated": "Your session has ended. Sign in again.",
     "validation_failed": "Something isn’t filled in correctly. Check it and try again.",
-    "unknown": "Something went wrong. Try again."
+    "unknown": "Something went wrong. Try again.",
+    "account_archived": "This account is archived. Pick another one.",
+    "category_archived": "This category is archived. Pick another one."
   },
   "pageTitle": "{{page}} · Finance App",
   "loading": "Loading…",
@@ -51,5 +53,27 @@
     "title": "Page not found",
     "text": "This address doesn’t lead anywhere in the app.",
     "goHome": "Go to Home"
+  },
+  "back": "Back",
+  "loadMore": "Load more",
+  "categories": {
+    "groceries": "Groceries",
+    "eating_out": "Eating out",
+    "transport": "Transport",
+    "home_and_bills": "Home and bills",
+    "shopping": "Shopping",
+    "health": "Health",
+    "salary": "Salary",
+    "gift": "Gift",
+    "other_income": "Other income"
+  },
+  "transaction": {
+    "expense": "Expense",
+    "income": "Income",
+    "transfer": "Transfer",
+    "adjustment": "Balance correction",
+    "paid": "Paid {{amount}}",
+    "detailsPaid": "{{details}}, paid {{amount}}",
+    "onDay": "{{day}}, {{details}}"
   }
 }

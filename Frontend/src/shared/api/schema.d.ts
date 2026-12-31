@@ -196,6 +196,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/transactions/daily-totals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TransactionsController_getDailyTotals"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/transactions/frequent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["TransactionsController_listFrequent"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/transactions/{id}": {
         parameters: {
             query?: never;
@@ -352,11 +384,17 @@ export interface components {
             kind: "income" | "expense";
             /** Format: uuid */
             parentId?: string;
+            /** @enum {string} */
+            icon?: "basket" | "cup" | "bus" | "house" | "bag" | "heart" | "briefcase" | "gift" | "coins" | "bolt" | "ticket" | "plane" | "tag";
         };
         Category: {
             /** Format: uuid */
             id: string;
             name: string;
+            /** @enum {string|null} */
+            defaultKey: "groceries" | "eating_out" | "transport" | "home_and_bills" | "shopping" | "health" | "salary" | "gift" | "other_income" | null;
+            /** @enum {string} */
+            icon: "basket" | "cup" | "bus" | "house" | "bag" | "heart" | "briefcase" | "gift" | "coins" | "bolt" | "ticket" | "plane" | "tag";
             /** @enum {string} */
             kind: "income" | "expense";
             /** Format: uuid */
@@ -368,6 +406,8 @@ export interface components {
         };
         UpdateCategory: {
             name?: string;
+            /** @enum {string} */
+            icon?: "basket" | "cup" | "bus" | "house" | "bag" | "heart" | "briefcase" | "gift" | "coins" | "bolt" | "ticket" | "plane" | "tag";
             /** Format: uuid */
             parentId?: string | null;
             archived?: boolean;
@@ -450,6 +490,27 @@ export interface components {
         TransactionPage: {
             items: components["schemas"]["Transaction"][];
             nextCursor: string | null;
+        };
+        DailyTotals: {
+            currency: string;
+            month: string;
+            totalMinor: number;
+            items: {
+                /** Format: date */
+                day: string;
+                spentMinor: number;
+            }[];
+        };
+        FrequentExpenses: {
+            items: {
+                /** Format: uuid */
+                accountId: string;
+                /** Format: uuid */
+                categoryId: string;
+                amountMinor: number;
+                currency: string;
+                note: string | null;
+            }[];
         };
         UpdateTransaction: {
             /** Format: uuid */
@@ -913,6 +974,7 @@ export interface operations {
                 categoryId?: string;
                 kind?: "income" | "expense" | "transfer" | "adjustment";
                 search?: string;
+                searchCategoryId?: string | string[];
                 limit?: number;
                 cursor?: string;
             };
@@ -957,6 +1019,54 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Transaction"];
+                };
+            };
+        };
+    };
+    TransactionsController_getDailyTotals: {
+        parameters: {
+            query: {
+                month: string;
+            };
+            header?: {
+                /** @description The user's IANA time zone, which decides what today is */
+                "X-Timezone"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DailyTotals"];
+                };
+            };
+        };
+    };
+    TransactionsController_listFrequent: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: {
+                /** @description The user's IANA time zone, which decides what today is */
+                "X-Timezone"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FrequentExpenses"];
                 };
             };
         };
