@@ -1,0 +1,16 @@
+@use '@/shared/styles' as *;
+
+.title {
+  @include text('heading');
+
+  text-align: center;
+}
+
+.link {
+  @include text('body-strong');
+
+  display: inline-flex;
+  align-items: center;
+  min-height: $touch-target;
+  color: color('accent-text');
+}

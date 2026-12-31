@@ -1,0 +1,45 @@
+@use '@/shared/styles' as *;
+
+.categories {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: space(2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.category {
+  @include button-reset;
+  @include text('small');
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: space(1);
+  min-width: 0;
+  min-height: 66px;
+  padding: space(1);
+  border-radius: 12px;
+  background: color('control');
+  font-weight: 500;
+
+  @include from($tablet) {
+    @include text('note');
+
+    min-height: 72px;
+    font-weight: 500;
+  }
+
+  &[aria-pressed='true'] {
+    background: color('accent');
+    color: color('on-accent');
+  }
+}
+
+.name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}

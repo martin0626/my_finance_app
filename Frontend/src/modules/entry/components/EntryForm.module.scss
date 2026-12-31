@@ -1,0 +1,58 @@
+@use '@/shared/styles' as *;
+
+.form {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+  min-height: 0;
+
+  @include from($tablet) {
+    gap: space(5);
+  }
+}
+
+// With many categories only this part scrolls, so the keypad and the save button
+// stay in reach. On very low screens the whole form scrolls instead.
+.fields {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 18px;
+
+  @media (height >= 660px) {
+    min-height: 0;
+    overflow-y: auto;
+
+    // Room for the focus ring, which would be cut off at the edge.
+    margin: -4px;
+    padding: 4px;
+  }
+
+  @include from($tablet) {
+    gap: space(5);
+    overflow: visible;
+  }
+}
+
+.details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: space(2);
+
+  @include from($tablet) {
+    gap: 10px;
+  }
+}
+
+.note {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  gap: space(1);
+}

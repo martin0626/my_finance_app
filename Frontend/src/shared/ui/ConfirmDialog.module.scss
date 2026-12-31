@@ -1,0 +1,38 @@
+@use '@/shared/styles' as *;
+
+.scrim {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  padding: space(5);
+  overflow-y: auto;
+  background: color('scrim');
+  place-items: center;
+}
+
+.window {
+  width: 100%;
+  max-width: 400px;
+  border-radius: 24px;
+  background: color('surface');
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: space(3);
+  padding: space(6);
+  outline: none;
+}
+
+.title {
+  @include text('heading');
+}
+
+.buttons {
+  display: flex;
+  flex-direction: column;
+  gap: space(2);
+  margin-top: space(2);
+}

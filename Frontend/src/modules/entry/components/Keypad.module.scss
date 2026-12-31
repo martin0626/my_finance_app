@@ -1,0 +1,29 @@
+@use '@/shared/styles' as *;
+
+.keypad {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2px space(2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.key {
+  @include button-reset;
+  @include text('key');
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50px;
+  border-radius: 12px;
+
+  // Two quick taps are two digits, not a zoom.
+  touch-action: manipulation;
+
+  &:active {
+    background: color('control');
+  }
+}

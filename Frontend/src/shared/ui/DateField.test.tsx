@@ -18,9 +18,11 @@ it('picks a day from another month, and gives the focus back', async () => {
   render(<Field />);
   const button = screen.getByRole('button', { name: 'Date 30 Dec 2026' });
   await userEvent.click(button);
-  expect(
-    screen.getByRole('button', { name: 'Wednesday 30 December' }),
-  ).toHaveFocus();
+  await vi.waitFor(() =>
+    expect(
+      screen.getByRole('button', { name: 'Wednesday 30 December' }),
+    ).toHaveFocus(),
+  );
   expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
 
   await userEvent.click(screen.getByRole('button', { name: 'Previous month' }));

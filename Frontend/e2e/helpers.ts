@@ -62,10 +62,17 @@ export async function expectGoodPage(page: Page): Promise<void> {
       document.documentElement.clientWidth,
   );
   expect(sideways, 'the page scrolls sideways').toBe(0);
+  // An open window hides the page behind it, so these two can't hold then. Without
+  // `aria-modal` axe only guesses that one is open.
+  const isCovered = (await page.getByRole('dialog').count()) > 0;
+  const rulesForWholePage = isCovered
+    ? ['landmark-one-main', 'page-has-heading-one']
+    : [];
   // Legacy mode only skips iframes, which this app doesn't have. The rules are the
   // same, and it takes half the time.
   const { violations } = await new AxeBuilder({ page })
     .setLegacyMode()
+    .disableRules(rulesForWholePage)
     .analyze();
   expect(
     violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)]),

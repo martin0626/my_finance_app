@@ -52,3 +52,51 @@
 .title {
   @include text('heading');
 }
+
+.hiddenTitle {
+  @include visually-hidden;
+}
+
+// The whole screen on phones: same background as a page, and never higher than the
+// screen, unless it is too low to scroll only a part.
+.full {
+  background: color('bg');
+
+  @include from($tablet) {
+    background: color('surface');
+  }
+
+  .dialog {
+    gap: 18px;
+    min-height: 100%;
+    padding-top: max(44px, env(safe-area-inset-top));
+    padding-bottom: calc(env(safe-area-inset-bottom) + #{space(6)});
+
+    @media (height >= 660px) {
+      height: 100%;
+    }
+
+    @include from($tablet) {
+      gap: space(5);
+      height: auto;
+      padding: space(5) space(8) space(8);
+    }
+  }
+
+  // The close button is last for the keyboard, and on phones first in the row.
+  .header {
+    display: grid;
+    grid-template-columns: $touch-target 1fr $touch-target;
+    margin: 0 0 0 -10px;
+
+    > :last-child {
+      grid-row: 1;
+      grid-column: 1;
+    }
+
+    @include from($tablet) {
+      display: flex;
+      margin: 0 -10px 0 0;
+    }
+  }
+}

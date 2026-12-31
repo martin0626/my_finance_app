@@ -1,4 +1,11 @@
-import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react';
+import {
+  type KeyboardEvent,
+  type ReactNode,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from 'react';
 import { addDays, monthOf, weeksOf } from '@/shared/lib/dates';
 import { useFormat } from '@/shared/lib/format';
 import styles from './MonthGrid.module.scss';
@@ -49,6 +56,18 @@ export function MonthGrid({
     day !== undefined && monthOf(day) === month && day <= max;
   const tabStop = [focused, selected, max].find(canPick) ?? `${month}-01`;
 
+  const focusDay = (day: string) =>
+    grid.current?.querySelector<HTMLElement>(`[data-day="${day}"]`)?.focus();
+
+  const focusAtStart = useEffectEvent(() => {
+    if (hasFocus) focusDay(tabStop);
+  });
+  useEffect(() => {
+    // A window that opens takes the focus itself first. Take it after that.
+    const frame = requestAnimationFrame(() => focusAtStart());
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   const move = (event: KeyboardEvent) => {
     const step = steps[event.key];
     if (!step) return;
@@ -56,7 +75,7 @@ export function MonthGrid({
     const next = addDays(tabStop, step);
     if (!canPick(next)) return;
     setFocused(next);
-    grid.current?.querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus();
+    focusDay(next);
   };
 
   return (
@@ -81,8 +100,6 @@ export function MonthGrid({
                 aria-label={getLabel(day)}
                 aria-pressed={day === selected}
                 tabIndex={day === tabStop ? 0 : -1}
-                // oxlint-disable-next-line jsx-a11y/no-autofocus -- it opened by a press
-                autoFocus={hasFocus && day === tabStop}
                 className={styles.day}
                 onFocus={() => setFocused(day)}
                 onKeyDown={move}

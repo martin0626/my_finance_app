@@ -45,7 +45,7 @@ Read `CLAUDE.md` first. It holds the architecture, module rules and conventions.
 - [x] **2.2 First-time setup.** A new user has no accounts, so Home asks them to create the first one: name, type (bank or cash) and optional opening balance. In Settings, add managing accounts and categories.
 - [x] **2.3 `MonthGrid` in `shared/ui`.** Month calendar, weeks start on Monday, 5 or 6 rows, keyboard support. It takes a function that draws each day, so Home uses it for coins and the date picker uses it for plain days.
 - [x] **2.4 `home` module.** See [Home](#home).
-- [ ] **2.5 `entry` module.** See [Add expense](#add-expense). It opens over the current page with `useEntry`. Editing and deleting use the same screen, opened by tapping a transaction in Home or Activity.
+- [x] **2.5 `entry` module.** See [Add expense](#add-expense). It opens over the current page with `useEntry`. Editing and deleting use the same screen, opened by tapping a transaction in Home or Activity.
 - [ ] **2.6 `activity` module.** See [Activity](#activity).
 - [ ] **2.7 Install on the phone.** `vite-plugin-pwa` with manifest, icons for iOS and Android, and an "Update available" toast. The service worker stores the app's files only, never API responses, and must ignore `/api` (`navigateFallbackDenylist: [/^\/api\//]`), otherwise Google sign-in breaks.
 

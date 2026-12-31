@@ -9,6 +9,11 @@ interface OverlayProps {
   title: string;
   /** Called by the close button and Escape. */
   onClose: () => void;
+  /**
+   * Takes the place of the visible title. On phones the close button is then on the
+   * left and the page fills the screen, so a part of it can scroll.
+   */
+  header?: ReactNode;
   children: ReactNode;
 }
 
@@ -16,7 +21,7 @@ interface OverlayProps {
  * Covers the screen on phones and is a centred window on wider screens. Render it
  * only while it is open. Focus stays inside and returns to where it was after.
  */
-export function Overlay({ title, onClose, children }: OverlayProps) {
+export function Overlay({ title, onClose, header, children }: OverlayProps) {
   const { t } = useTranslation();
   useReturnFocus();
   return (
@@ -25,12 +30,17 @@ export function Overlay({ title, onClose, children }: OverlayProps) {
       onOpenChange={(isOpen) => !isOpen && onClose()}
       className={styles.scrim ?? ''}
     >
-      <Modal className={styles.window ?? ''}>
+      <Modal className={`${styles.window} ${header ? styles.full : ''}`}>
         <Dialog className={styles.dialog ?? ''}>
           <header className={styles.header}>
-            <Heading slot="title" level={2} className={styles.title ?? ''}>
+            <Heading
+              slot="title"
+              level={2}
+              className={(header ? styles.hiddenTitle : styles.title) ?? ''}
+            >
               {title}
             </Heading>
+            {header}
             <IconButton icon="close" label={t('close')} onClick={onClose} />
           </header>
           {children}

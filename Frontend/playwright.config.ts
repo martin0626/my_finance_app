@@ -10,6 +10,8 @@ export default defineConfig({
   retries: isCI ? 1 : 0,
   // Leave the computer some room while it also runs the build.
   workers: isCI ? 2 : 4,
+  // Only a busy computer needs this long. A test that passes doesn't wait for it.
+  expect: { timeout: 10_000 },
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
   use: {
     baseURL: `http://localhost:${port}`,

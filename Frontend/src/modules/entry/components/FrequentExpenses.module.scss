@@ -1,0 +1,43 @@
+@use '@/shared/styles' as *;
+
+.chips {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: space(2);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+}
+
+.chip {
+  @include button-reset;
+  @include text('note');
+
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: center;
+  gap: space(1);
+  padding: 0 10px;
+  border-radius: 22px;
+  background: color('accent-tint');
+  font-weight: 500;
+  align-items: center;
+
+  @include hover {
+    filter: brightness(1.05);
+  }
+}
+
+// A long note must not take the whole row.
+.name {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.amount {
+  flex: none;
+  white-space: nowrap;
+}

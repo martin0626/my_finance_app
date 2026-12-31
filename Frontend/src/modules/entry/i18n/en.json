@@ -1,4 +1,41 @@
 {
-  "title": "Add expense",
-  "comingSoon": "Coming soon: adding an expense or income in a few taps."
+  "title": {
+    "add": {
+      "expense": "Add expense",
+      "income": "Add income"
+    },
+    "edit": {
+      "expense": "Edit expense",
+      "income": "Edit income"
+    }
+  },
+  "kind": "What it is",
+  "amount": "Amount",
+  "frequent": "Frequent expenses",
+  "category": "Category",
+  "date": "Date",
+  "account": "Account",
+  "note": "Note",
+  "notePlaceholder": "Note (optional)",
+  "keypad": "Digits",
+  "decimalPoint": "Decimal point",
+  "deleteDigit": "Delete the last digit",
+  "enterAmount": "Enter an amount",
+  "pickCategory": "Pick a category",
+  "save": "Save {{amount}}",
+  "saveOn": "Save {{amount}} on {{day}}",
+  "delete": "Delete",
+  "saved": "Saved {{amount}} to {{category}}",
+  "changed": "Changes saved",
+  "deleted": "Deleted {{amount}} from {{category}}",
+  "undo": "Undo",
+  "discard": {
+    "title": "Close without saving?",
+    "text": "What you typed will be lost.",
+    "close": "Close without saving",
+    "stay": "Keep editing"
+  },
+  "noAccounts": "You have no account to pay from. Add one first.",
+  "openAccounts": "Open Accounts",
+  "notEditable": "This one can’t be changed here."
 }

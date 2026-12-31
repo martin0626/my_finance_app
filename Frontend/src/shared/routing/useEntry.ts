@@ -1,9 +1,14 @@
 import { z } from 'zod';
 import { isDay, today } from '@/shared/lib/dates';
 import { useHomeDate } from './useHomeDate';
+import { useLocation } from 'react-router';
+import { routes } from './paths';
 import { useSearch } from './useSearch';
 
 const entrySearch = z.object({
+  // Only Home reads these two. See `useHomeDate`.
+  day: z.string().optional().catch(undefined),
+  month: z.string().optional().catch(undefined),
   entry: z.string().optional().catch(undefined),
   date: z
     .string()
@@ -17,6 +22,7 @@ const entrySearch = z.object({
 export function useEntry() {
   const [{ entry, date }, setSearch] = useSearch(entrySearch);
   const { newEntryDay } = useHomeDate();
+  const { pathname } = useLocation();
 
   return {
     entry, // undefined: closed, 'new': add, anything else: transaction id
@@ -26,5 +32,18 @@ export function useEntry() {
       setSearch(id ? { entry: id } : { entry: 'new', date: newEntryDay }),
     close: () =>
       setSearch({ entry: undefined, date: undefined }, { replace: true }),
+    /** After saving: Home then shows that day, and other pages stay as they are. */
+    closeAndShow: (day: string) =>
+      setSearch(
+        {
+          entry: undefined,
+          date: undefined,
+          ...(pathname === routes.home && {
+            day: day === today() ? undefined : day,
+            month: undefined,
+          }),
+        },
+        { replace: true },
+      ),
   };
 }
