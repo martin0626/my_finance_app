@@ -11,6 +11,7 @@ import { Page } from '@/shared/ui/Page';
 import { PageTitle } from '@/shared/ui/PageTitle';
 import { SegmentedControl } from '@/shared/ui/SegmentedControl';
 import { showToast } from '@/shared/ui/toast';
+import { DataSection } from './components/DataSection';
 import styles from './SettingsPage.module.scss';
 
 // Each language in its own words, so people can always find theirs.
@@ -69,6 +70,7 @@ export function SettingsPage() {
           }))}
           onChange={(value) => void setLanguage(value)}
         />
+        <DataSection />
         <div>
           <Button variant="text" disabled={signOut.isPending} onClick={leave}>
             {t('signOut')}

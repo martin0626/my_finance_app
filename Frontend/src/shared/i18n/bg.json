@@ -75,5 +75,19 @@
     "paid": "Платени {{amount}}",
     "detailsPaid": "{{details}}, платени {{amount}}",
     "onDay": "{{day}}, {{details}}"
+  },
+  "save": "Запази",
+  "cancel": "Отказ",
+  "account": {
+    "name": "Име",
+    "nameMissing": "Въведете име.",
+    "type": "Вид",
+    "types": {
+      "bank": "Банкова",
+      "cash": "В брой"
+    },
+    "openingBalance": "Наличност сега, в {{currency}} (по желание)",
+    "balanceInvalid": "Въведете сума, например {{example}}.",
+    "add": "Добави сметка"
   }
 }

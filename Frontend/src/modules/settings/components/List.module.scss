@@ -1,0 +1,50 @@
+@use '@/shared/styles' as *;
+
+.title {
+  @include text('label');
+
+  margin-bottom: space(1);
+  color: color('text-muted');
+}
+
+.item {
+  border-bottom: 1px solid color('line');
+}
+
+.row {
+  @include button-reset;
+  @include text('body-medium');
+
+  display: flex;
+  align-items: center;
+  gap: space(2);
+  width: 100%;
+  min-height: 55px;
+  text-align: start;
+  text-decoration: none;
+
+  // A row that only shows something is a div.
+  &:is(div) {
+    cursor: default;
+  }
+}
+
+.icon {
+  margin-right: 6px;
+  color: color('accent');
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.value {
+  color: color('text-muted');
+  font-variant-numeric: tabular-nums;
+}
+
+.arrow {
+  color: color('text-muted');
+}

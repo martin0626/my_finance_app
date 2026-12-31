@@ -75,5 +75,19 @@
     "paid": "Paid {{amount}}",
     "detailsPaid": "{{details}}, paid {{amount}}",
     "onDay": "{{day}}, {{details}}"
+  },
+  "save": "Save",
+  "cancel": "Cancel",
+  "account": {
+    "name": "Name",
+    "nameMissing": "Enter a name.",
+    "type": "Type",
+    "types": {
+      "bank": "Bank",
+      "cash": "Cash"
+    },
+    "openingBalance": "Balance now, in {{currency}} (optional)",
+    "balanceInvalid": "Enter an amount, such as {{example}}.",
+    "add": "Add account"
   }
 }

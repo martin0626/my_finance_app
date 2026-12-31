@@ -7,5 +7,43 @@
     "dark": "Dark"
   },
   "language": "Language",
-  "signOut": "Sign out"
+  "signOut": "Sign out",
+  "data": "Your data",
+  "accounts": {
+    "title": "Accounts",
+    "add": "Add account",
+    "edit": "Edit account",
+    "empty": "No accounts yet. Add one, so you can add expenses."
+  },
+  "categories": {
+    "title": "Categories",
+    "add": "Add category",
+    "edit": "Edit category",
+    "expense": "Expenses",
+    "income": "Income",
+    "name": "Name",
+    "nameMissing": "Enter a name.",
+    "kind": "For",
+    "icon": "Icon"
+  },
+  "icons": {
+    "basket": "Basket",
+    "cup": "Cup",
+    "bus": "Bus",
+    "house": "House",
+    "bag": "Bag",
+    "heart": "Heart",
+    "briefcase": "Briefcase",
+    "gift": "Gift",
+    "coins": "Coins",
+    "bolt": "Lightning",
+    "ticket": "Ticket",
+    "plane": "Plane",
+    "tag": "Tag"
+  },
+  "mainCurrency": "Main currency",
+  "archived": "Archived",
+  "archive": "Archive",
+  "restore": "Restore",
+  "archiveHint": "Archived ones stay on old entries, but can’t be picked for new ones."
 }

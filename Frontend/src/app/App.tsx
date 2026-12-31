@@ -23,9 +23,16 @@ async function goToSignIn(router: AppRouter): Promise<void> {
 export function App({ router }: { router: AppRouter }) {
   const { language } = useLanguage();
   const [queryClient] = useState(() => {
+    let isLeaving = false;
     const client = createQueryClient(() => {
+      // Several requests can find the session gone. A second redirect would cut off
+      // the first and clear the data while the old page is still on screen.
+      if (isLeaving) return;
+      isLeaving = true;
       // Clear after leaving, or the page on screen would ask for its data again.
-      void goToSignIn(router).then(() => client.clear());
+      void goToSignIn(router)
+        .then(() => client.clear())
+        .finally(() => (isLeaving = false));
     });
     return client;
   });

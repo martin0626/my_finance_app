@@ -1,0 +1,48 @@
+@use '@/shared/styles' as *;
+
+.label {
+  @include text('label');
+
+  margin-bottom: 10px;
+  color: color('text-muted');
+}
+
+.icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax($touch-target, 1fr));
+  gap: space(2);
+}
+
+.icon {
+  position: relative;
+  cursor: pointer;
+}
+
+// Invisible above the icon, so it is still a real radio button.
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.shape {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: space(12);
+  border-radius: 12px;
+  background: color('control');
+}
+
+.input:checked + .shape {
+  background: color('accent');
+  color: color('on-accent');
+}
+
+.input:focus-visible + .shape {
+  outline: 2px solid color('accent-text');
+  outline-offset: 2px;
+}

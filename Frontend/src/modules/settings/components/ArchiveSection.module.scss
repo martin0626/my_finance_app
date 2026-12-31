@@ -1,0 +1,12 @@
+@use '@/shared/styles' as *;
+
+.section {
+  padding-top: space(2);
+  border-top: 1px solid color('line');
+}
+
+.hint {
+  @include text('note');
+
+  color: color('text-muted');
+}

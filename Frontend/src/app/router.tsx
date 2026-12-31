@@ -50,6 +50,18 @@ export const appRoutes: RouteObject[] = [
               Component: (await import('@/modules/settings')).SettingsPage,
             }),
           },
+          {
+            path: routes.settingsAccounts,
+            lazy: async () => ({
+              Component: (await import('@/modules/settings')).AccountsPage,
+            }),
+          },
+          {
+            path: routes.settingsCategories,
+            lazy: async () => ({
+              Component: (await import('@/modules/settings')).CategoriesPage,
+            }),
+          },
         ],
       },
       { path: '*', Component: NotFoundPage },

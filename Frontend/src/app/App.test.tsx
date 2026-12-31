@@ -1,26 +1,7 @@
-import { act, render, screen, waitFor, within } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { http, HttpResponse } from 'msw';
-import { createMemoryRouter } from 'react-router';
+import { act, screen, waitFor, within } from '@testing-library/react';
+import { delay, http, HttpResponse } from 'msw';
+import { openApp } from './flows/openApp';
 import { apiError, apiUrl, server, user } from '../../test/server';
-
-/** Theme and language are read when the app loads, so load it fresh each time. */
-async function openApp(address: string) {
-  vi.resetModules();
-  const { i18nReady } = await import('./i18n');
-  const { App } = await import('./App');
-  const { appRoutes } = await import('./router');
-  const { startTheme } = await import('@/shared/theme');
-  startTheme();
-  await i18nReady;
-  const router = createMemoryRouter(appRoutes, { initialEntries: [address] });
-  render(<App router={router} />);
-  const location = () => {
-    const { pathname, search } = router.state.location;
-    return pathname + search;
-  };
-  return { user: userEvent.setup(), location, router };
-}
 
 const heading = (name: string) =>
   screen.findByRole('heading', { level: 1, name });
@@ -82,6 +63,31 @@ describe('session', () => {
     const { location } = await openApp('/month?month=2026-11');
     expect(await heading('See where each day goes')).toBeVisible();
     expect(location()).toBe('/sign-in?returnTo=%2Fmonth%3Fmonth%3D2026-11');
+  });
+
+  it('leaves once when several requests find the session gone', async () => {
+    let tries = 0;
+    server.use(
+      http.get(apiUrl('/auth/me'), () => {
+        tries += 1;
+        return apiError(401, 'unauthenticated');
+      }),
+      http.get(apiUrl('/currencies'), async () => {
+        await delay(20);
+        return apiError(401, 'unauthenticated');
+      }),
+    );
+    const { location, router } = await openApp('/settings');
+    const visited: string[] = [];
+    router.subscribe(({ navigation }) => {
+      if (navigation.state === 'loading')
+        visited.push(navigation.location.pathname);
+    });
+    expect(await heading('See where each day goes')).toBeVisible();
+    await delay(50);
+    expect(location()).toBe('/sign-in?returnTo=%2Fsettings');
+    expect(visited.length).toBeLessThanOrEqual(1);
+    expect(tries).toBe(1);
   });
 
   it('shows a failure in words and can try again', async () => {

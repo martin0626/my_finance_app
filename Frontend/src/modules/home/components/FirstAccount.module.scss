@@ -1,0 +1,22 @@
+@use '@/shared/styles' as *;
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: space(6);
+
+  @include from($desktop) {
+    max-width: 560px;
+  }
+}
+
+.title {
+  @include text('title');
+}
+
+.text {
+  @include text('body');
+
+  margin-top: space(2);
+  color: color('text-muted');
+}

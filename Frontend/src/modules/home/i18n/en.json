@@ -1,4 +1,8 @@
 {
   "title": "Home",
-  "comingSoon": "Coming soon: your days, and what you spent on each of them."
+  "comingSoon": "Coming soon: your days, and what you spent on each of them.",
+  "firstAccount": {
+    "title": "Add your first account",
+    "text": "Where do you pay from? A bank card or your cash is enough to start."
+  }
 }

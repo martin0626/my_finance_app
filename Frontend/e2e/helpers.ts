@@ -62,7 +62,11 @@ export async function expectGoodPage(page: Page): Promise<void> {
       document.documentElement.clientWidth,
   );
   expect(sideways, 'the page scrolls sideways').toBe(0);
-  const { violations } = await new AxeBuilder({ page }).analyze();
+  // Legacy mode only skips iframes, which this app doesn't have. The rules are the
+  // same, and it takes half the time.
+  const { violations } = await new AxeBuilder({ page })
+    .setLegacyMode()
+    .analyze();
   expect(
     violations.map(({ id, nodes }) => [id, nodes.map((node) => node.html)]),
   ).toEqual([]);

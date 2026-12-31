@@ -1,0 +1,7 @@
+@use '@/shared/styles' as *;
+
+.error {
+  @include text('note');
+
+  color: color('over-budget');
+}

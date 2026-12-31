@@ -1,0 +1,28 @@
+@use '@/shared/styles' as *;
+
+.back {
+  @include text('label');
+
+  display: inline-flex;
+  align-items: center;
+  gap: space(1);
+  min-height: $touch-target;
+  margin-left: -5px;
+  color: color('accent-text');
+  text-decoration: none;
+
+  @include hover {
+    text-decoration: underline;
+  }
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+
+  @include from($desktop) {
+    gap: space(8);
+    max-width: 560px;
+  }
+}

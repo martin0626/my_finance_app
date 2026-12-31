@@ -5,11 +5,13 @@ import styles from './PageTitle.module.scss';
 
 interface PageTitleProps {
   children: string;
-  look?: 'title' | 'hero';
+  /** `hidden`: only for screen readers, where the design has no title. */
+  look?: 'title' | 'hero' | 'hidden';
 }
 
-// The page whose title was on screen last, if any.
-let lastPage: string | undefined;
+// The page whose title was on screen last. Before the first one it is the page the
+// app opened with, so leaving early counts as navigation too.
+let lastPage = window.location.pathname;
 
 /**
  * The one h1 of a page. It also names the browser tab, and takes the focus after
@@ -22,7 +24,7 @@ export function PageTitle({ children, look = 'title' }: PageTitleProps) {
 
   useEffect(() => {
     // Not on the page the app opens with, nor when only the URL's params change.
-    if (lastPage !== undefined && lastPage !== pathname) ref.current?.focus();
+    if (lastPage !== pathname) ref.current?.focus();
     lastPage = pathname;
   }, [pathname]);
 

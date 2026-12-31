@@ -15,6 +15,8 @@ export const routes = {
   month: '/month',
   savings: '/savings',
   settings: '/settings',
+  settingsAccounts: '/settings/accounts',
+  settingsCategories: '/settings/categories',
   signIn: '/sign-in',
 } as const;
 
@@ -31,5 +33,7 @@ export const paths = {
   month: (search?: { month?: string }) => withSearch(routes.month, search),
   savings: () => routes.savings,
   settings: () => routes.settings,
+  settingsAccounts: () => routes.settingsAccounts,
+  settingsCategories: () => routes.settingsCategories,
   signIn: (search?: { returnTo?: string }) => withSearch(routes.signIn, search),
 };
